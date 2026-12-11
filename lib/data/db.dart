@@ -211,6 +211,13 @@ class AppDatabase extends _$AppDatabase {
       await _budget(budgetId(month, categoryId)) ??
       await _budget(budgetId('default', categoryId));
 
+  /// True when [month] has any one-month budget of its own.
+  Future<bool> hasMonthBudgets(String month) async =>
+      (await (select(budgets)
+                ..where((b) => b.id.like('$month:%') & b.deleted.equals(false)))
+              .get())
+          .isNotEmpty;
+
   /// Emits whenever any budget changes.
   Stream<void> watchBudgetChanges() => select(budgets).watch();
 

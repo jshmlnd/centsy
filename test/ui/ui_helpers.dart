@@ -17,6 +17,7 @@ Future<void> pumpWithDb(
   AppDatabase db,
   Widget child, {
   FakeNotifier? notify,
+  DateTime Function()? clock,
 }) async {
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());
@@ -28,6 +29,7 @@ Future<void> pumpWithDb(
       overrides: [
         dbProvider.overrideWithValue(db),
         alertNotifierProvider.overrideWithValue(notify ?? FakeNotifier()),
+        if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       child: MaterialApp(home: child),
     ),

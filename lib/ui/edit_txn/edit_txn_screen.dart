@@ -138,7 +138,17 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
       note: Value(note),
       occurredAt: _when,
     );
-    await db.saveTxn(txn);
+    try {
+      await db.saveTxn(txn);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't save. Please try again.")),
+        );
+      }
+      return;
+    }
     // Alerts only for spending in the current month; an edit counts only the increase.
     final old = widget.existing;
     final added =

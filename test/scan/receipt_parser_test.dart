@@ -94,6 +94,42 @@ void main() {
     expect(r.date, isNull);
   });
 
+  test('a total of zero or above the max is treated as not found', () {
+    final now = DateTime(2026, 12, 12);
+    expect(
+      parseReceipt(['SHOP', 'TOTAL 0.00'], now: now).totalCentavos,
+      isNull,
+    );
+    expect(
+      parseReceipt(['SHOP', 'TOTAL 10,000,000.00'], now: now).totalCentavos,
+      isNull,
+    );
+    expect(
+      parseReceipt(['SHOP', 'TOTAL 9,999,999.99'], now: now).totalCentavos,
+      999999999,
+    );
+  });
+
+  test('label with its amount on a later line never takes CASH', () {
+    final now = DateTime(2026, 12, 12);
+    final r = parseReceipt([
+      'MERCURY DRUG',
+      'AMOUNT DUE',
+      'CASH 500.00',
+      '327.50',
+    ], now: now);
+    expect(r.totalCentavos, isNot(50000));
+    expect(
+      parseReceipt([
+        'SHOP',
+        'AMOUNT DUE',
+        'P 327.50',
+        'CASH 500.00',
+      ], now: now).totalCentavos,
+      32750,
+    );
+  });
+
   test('guessCategory', () {
     expect(guessCategory('JOLLIBEE - SM NORTH'), 'food');
     expect(guessCategory('Petron Katipunan'), 'transport');

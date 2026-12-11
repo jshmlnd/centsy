@@ -42,8 +42,11 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
         text: text(await db.effectiveBudget(_month, categoryId: c.id)),
       );
     }
+    // Fields show this month's one-off values, so saving must keep them one-off.
+    final monthOnly = await db.hasMonthBudgets(_month);
     if (mounted) {
       setState(() {
+        _thisMonthOnly = monthOnly;
         _cats = cats;
         _loaded = true;
       });

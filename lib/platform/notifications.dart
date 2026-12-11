@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Named AlertNotifier because Riverpod already has a `Notifier`.
 abstract class AlertNotifier {
-  Future<void> show(String title, String body);
+  /// A second [show] with the same [id] replaces the first.
+  Future<void> show(String title, String body, {required int id});
   Future<void> requestPermission();
 }
 
@@ -27,10 +28,10 @@ class LocalAlertNotifier implements AlertNotifier {
   }
 
   @override
-  Future<void> show(String title, String body) async {
+  Future<void> show(String title, String body, {required int id}) async {
     await _init();
     await _plugin.show(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000 % 100000,
+      id: id,
       title: title,
       body: body,
       notificationDetails: const NotificationDetails(

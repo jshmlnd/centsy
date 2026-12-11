@@ -82,4 +82,22 @@ void main() {
     expect(find.text('5.00% this month'), findsOneWidget);
     expect(find.byKey(const Key('change_down')), findsOneWidget);
   });
+
+  testWidgets('Home moves to the new month at midnight on the 1st', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 11, 30, 23, 59, 58);
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.saveTxn(makeTxn(amount: 900000, at: DateTime(2026, 11, 10)));
+      await db.setBudget(month: 'default', amountCentavos: 1000000);
+    });
+    await pumpWithDb(tester, db, const HomeScreen(), clock: () => now);
+    expect(find.text('₱9,000.00 of ₱10,000.00'), findsOneWidget);
+
+    now = DateTime(2026, 12, 1, 0, 0, 1);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text('₱0.00 of ₱10,000.00'), findsOneWidget);
+  });
 }

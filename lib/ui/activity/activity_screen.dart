@@ -27,10 +27,7 @@ class ActivityScreen extends ConsumerStatefulWidget {
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
   final _search = TextEditingController();
-  DateTime? _month = DateTime(
-    DateTime.now().year,
-    DateTime.now().month,
-  ); // null = all time
+  late DateTime? _month = ref.read(currentMonthProvider); // null = all time
   TxnType? _type;
   String? _categoryId;
   late Stream<List<Txn>> _stream = _query();
@@ -70,6 +67,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Follow the calendar into a new month, unless the person moved away from it.
+    ref.listen(currentMonthProvider, (prev, next) {
+      if (_month == prev) {
+        setState(() {
+          _month = next;
+          _stream = _query();
+        });
+      }
+    });
     final cats = ref.watch(categoryMapProvider).value ?? const {};
     final month = _month;
     return Scaffold(
@@ -113,9 +119,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   label: const Text('All time'),
                   selected: month == null,
                   onSelected: (on) => _update(
-                    () => _month = on
-                        ? null
-                        : DateTime(DateTime.now().year, DateTime.now().month),
+                    () => _month = on ? null : ref.read(currentMonthProvider),
                   ),
                 ),
                 const SizedBox(width: 8),

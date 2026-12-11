@@ -1,7 +1,55 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/money.dart';
 import 'db.dart';
+
+/// Overridden in tests to move time.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// First day of the current month. Moves on by itself at midnight on the 1st and
+/// re-checks when the app comes back to the front, so an app left open keeps up.
+final currentMonthProvider = NotifierProvider<CurrentMonth, DateTime>(
+  CurrentMonth.new,
+);
+
+class CurrentMonth extends Notifier<DateTime> {
+  Timer? _timer;
+
+  @override
+  DateTime build() {
+    final life = AppLifecycleListener(onResume: _refresh);
+    ref.onDispose(() {
+      _timer?.cancel();
+      life.dispose();
+    });
+    final month = _monthNow();
+    _scheduleAfter(month);
+    return month;
+  }
+
+  DateTime _monthNow() {
+    final now = ref.read(clockProvider)();
+    return DateTime(now.year, now.month);
+  }
+
+  void _scheduleAfter(DateTime month) {
+    _timer?.cancel();
+    final wait = DateTime(
+      month.year,
+      month.month + 1,
+    ).difference(ref.read(clockProvider)());
+    _timer = Timer(wait + const Duration(seconds: 1), _refresh);
+  }
+
+  void _refresh() {
+    final month = _monthNow();
+    if (month != state) state = month;
+    _scheduleAfter(month);
+  }
+}
 
 /// Overridden in tests with an in-memory database.
 final dbProvider = Provider<AppDatabase>((ref) {
@@ -17,10 +65,8 @@ final balanceProvider = StreamProvider<int>(
 /// Balance at the start of the current month, refreshed whenever transactions change.
 final monthStartBalanceProvider = StreamProvider<int>((ref) {
   final db = ref.watch(dbProvider);
-  final now = DateTime.now();
-  return db.watchBalance().asyncMap(
-    (_) => db.balanceBefore(DateTime(now.year, now.month)),
-  );
+  final month = ref.watch(currentMonthProvider);
+  return db.watchBalance().asyncMap((_) => db.balanceBefore(month));
 });
 
 final recentTxnsProvider = StreamProvider<List<Txn>>(
@@ -43,7 +89,7 @@ final budgetChangesProvider = StreamProvider<void>(
 final thisMonthBudgetProvider = StreamProvider<(int, int?)>((ref) {
   ref.watch(budgetChangesProvider);
   final db = ref.watch(dbProvider);
-  final month = monthKey(DateTime.now());
+  final month = monthKey(ref.watch(currentMonthProvider));
   final spent = db
       .watchTxns(month: month, type: TxnType.expense)
       .map((l) => l.fold(0, (a, t) => a + t.amountCentavos));

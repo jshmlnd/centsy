@@ -34,3 +34,10 @@ Txn makeTxn({
     deleted: false,
   );
 }
+
+/// A database whose saves always fail, like a full disk.
+class BrokenSaveDb extends AppDatabase {
+  BrokenSaveDb() : super(NativeDatabase.memory());
+  @override
+  Future<void> saveTxn(Txn t) => Future.error(Exception('disk full'));
+}

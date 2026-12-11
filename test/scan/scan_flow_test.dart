@@ -201,4 +201,21 @@ void main() {
     expect(t.receiptPath, 'kept/${t.id}.jpg');
     expect(t.amountCentavos, 150000);
   });
+
+  testWidgets('a failed save shows a message and lets you try again', (
+    tester,
+  ) async {
+    final db = BrokenSaveDb();
+    await pumpScan(tester, db, reader: ['SHELL KATIPUNAN', 'TOTAL 1,500.00']);
+    await tester.tap(find.text('Upload receipt'));
+    await finishReading(tester);
+    await tester.tap(find.byKey(const Key('scan_save')));
+    await settle(tester);
+    await tester.pump();
+    expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+    final save = tester.widget<FilledButton>(
+      find.byKey(const Key('scan_save')),
+    );
+    expect(save.onPressed, isNotNull);
+  });
 }

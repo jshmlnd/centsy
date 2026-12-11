@@ -260,7 +260,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       updatedAt: now,
       deleted: false,
     );
-    await db.saveTxn(txn);
+    try {
+      await db.saveTxn(txn);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't save. Please try again.")),
+        );
+      }
+      return;
+    }
     if (monthKey(txn.occurredAt) == monthKey(now)) {
       await checkBudgetAlerts(
         db,

@@ -31,6 +31,21 @@ Future<FakeNotifier> pumpBudgets(WidgetTester tester, AppDatabase db) async {
 void main() {
   final thisMonth = monthKey(DateTime.now());
 
+  testWidgets('saving unchanged keeps a one-month budget off every month', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.setBudget(month: 'default', amountCentavos: 2500000);
+      await db.setBudget(month: thisMonth, amountCentavos: 3500000);
+    });
+    await pumpBudgets(tester, db);
+    await tester.tap(find.byKey(const Key('save')));
+    await settle(tester);
+    expect(await tester.runAsync(() => db.effectiveBudget('2099-01')), 2500000);
+    expect(await tester.runAsync(() => db.effectiveBudget(thisMonth)), 3500000);
+  });
+
   testWidgets("saving 'This month only' writes the YYYY-MM row", (
     tester,
   ) async {

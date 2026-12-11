@@ -47,6 +47,21 @@ void main() {
       );
     }
 
+    test(
+      'overall and category alerts from one save get different ids',
+      () async {
+        await db.setBudget(month: month, amountCentavos: 10000);
+        await db.setBudget(
+          month: month,
+          categoryId: 'food',
+          amountCentavos: 5000,
+        );
+        await spend(12000);
+        expect(notify.shown.map((n) => n.$1), ['Over budget', 'Over budget']);
+        expect(notify.ids.toSet().length, 2);
+      },
+    );
+
     test('80% alert fires once per month with the overall copy', () async {
       await db.setBudget(month: 'default', amountCentavos: 2500000);
       await spend(2100000);

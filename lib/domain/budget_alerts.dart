@@ -53,6 +53,8 @@ Future<void> checkBudgetAlerts(
               .where((c) => c.id == cat)
               .firstOrNull
               ?.name;
+    // One id per budget per month, so the overall and category alerts never overwrite each other.
+    final id = _stableId('$month:${cat ?? 'all'}');
     if (fresh.last == 100) {
       final over = formatPeso(after - budget);
       await notify.show(
@@ -60,12 +62,23 @@ Future<void> checkBudgetAlerts(
         name == null
             ? "You're $over over your ${formatPeso(budget)} monthly budget."
             : '$name is $over over its ${formatPeso(budget)} limit.',
+        id: id,
       );
     } else {
       await notify.show(
         'Budget at 80%',
         "You've used ${formatPeso(after)} of your ${formatPeso(budget)} ${name ?? 'monthly'} budget.",
+        id: id,
       );
     }
   }
+}
+
+/// FNV-1a: same key gives the same id on every run (String.hashCode does not).
+int _stableId(String key) {
+  var h = 0x811c9dc5;
+  for (final c in key.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0x7fffffff;
+  }
+  return h;
 }

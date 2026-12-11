@@ -191,4 +191,19 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  testWidgets('a failed save shows a message and lets you try again', (
+    tester,
+  ) async {
+    final db = BrokenSaveDb();
+    await pumpWithDb(tester, db, const EditTxnScreen());
+    await tester.enterText(find.byKey(const Key('amount')), '150');
+    await tester.tap(find.text('Transport'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('save')));
+    await settle(tester);
+    await tester.pump();
+    expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+    expect(find.byType(EditTxnScreen), findsOneWidget);
+  });
 }

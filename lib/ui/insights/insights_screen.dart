@@ -18,7 +18,7 @@ class InsightsScreen extends ConsumerStatefulWidget {
 }
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
-  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime _month = ref.read(currentMonthProvider);
   late Stream<MonthSummary> _stream = _query();
 
   Stream<MonthSummary> _query() {
@@ -49,6 +49,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Follow the calendar into a new month, unless the person moved away from it.
+    ref.listen(currentMonthProvider, (prev, next) {
+      if (_month == prev) {
+        setState(() {
+          _month = next;
+          _stream = _query();
+        });
+      }
+    });
     // Budget edits change the limits shown.
     ref.listen(
       budgetChangesProvider,

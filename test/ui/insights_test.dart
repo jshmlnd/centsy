@@ -87,4 +87,15 @@ void main() {
     );
     expect(find.text('₱42.00'), findsWidgets);
   });
+
+  testWidgets('follows the new month at midnight on the 1st', (tester) async {
+    var now = DateTime(2026, 11, 30, 23, 59, 58);
+    final db = memoryDb();
+    await pumpWithDb(tester, db, const InsightsScreen(), clock: () => now);
+    expect(find.text('November 2026'), findsOneWidget);
+    now = DateTime(2026, 12, 1, 0, 0, 1);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text('December 2026'), findsOneWidget);
+  });
 }

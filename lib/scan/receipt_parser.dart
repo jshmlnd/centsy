@@ -1,3 +1,4 @@
+import '../domain/money.dart' show kMaxCentavos;
 import 'category_keywords.dart';
 
 class ReceiptItem {
@@ -49,6 +50,7 @@ const _totalLabels = [
   'TOTAL SALES',
   'TOTAL',
 ];
+final _bareAmount = RegExp(r'^\s*(?:₱|PHP|P)?\s*[\d,]+\.\d{2}\s*$');
 final _notTotal = RegExp(r'SUB|VAT|QTY|ITEM|DISCOUNT|SAVINGS');
 
 /// Index of the total line and its amount. Never falls back to the largest number:
@@ -58,10 +60,15 @@ final _notTotal = RegExp(r'SUB|VAT|QTY|ITEM|DISCOUNT|SAVINGS');
     for (var i = 0; i < upper.length; i++) {
       final line = upper[i];
       if (!line.contains(label) || _notTotal.hasMatch(line)) continue;
+      // A label alone on its line takes the next line only if that is a bare
+      // amount: on a tilted photo the next line can be CASH or CHANGE.
+      final next = i + 1 < upper.length ? upper[i + 1] : '';
       final amount =
           _lastAmount(line) ??
-          (i + 1 < upper.length ? _lastAmount(upper[i + 1]) : null);
-      return (i, amount);
+          (_bareAmount.hasMatch(next) ? _lastAmount(next) : null);
+      // Out of the app's range: let the person type it rather than save a misread.
+      final ok = amount != null && amount > 0 && amount <= kMaxCentavos;
+      return (i, ok ? amount : null);
     }
   }
   return null;
