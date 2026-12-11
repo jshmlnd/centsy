@@ -8,7 +8,9 @@ void main() {
   testWidgets('shows balance from transactions', (tester) async {
     final db = memoryDb();
     await tester.runAsync(() async {
-      await db.saveTxn(makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000));
+      await db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000),
+      );
       await db.saveTxn(makeTxn(amount: 1903, title: 'Blue Coffee'));
     });
     await pumpWithDb(tester, db, const HomeScreen());
@@ -26,7 +28,10 @@ void main() {
     final db = memoryDb();
     await tester.runAsync(() async {
       await db.saveTxn(makeTxn(amount: 190300));
-      await db.setBudget(month: monthKey(DateTime.now()), amountCentavos: 2500000);
+      await db.setBudget(
+        month: monthKey(DateTime.now()),
+        amountCentavos: 2500000,
+      );
     });
     await pumpWithDb(tester, db, const HomeScreen());
     expect(find.text('₱1,903.00 of ₱25,000.00'), findsOneWidget);

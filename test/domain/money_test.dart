@@ -21,7 +21,16 @@ void main() {
       expect(parsePeso('20'), 2000);
     });
     test('rejects invalid, zero, negative and over-max', () {
-      for (final bad in ['', 'abc', '12.345', '-5', '0', '0.00', '10000000', '.']) {
+      for (final bad in [
+        '',
+        'abc',
+        '12.345',
+        '-5',
+        '0',
+        '0.00',
+        '10000000',
+        '.',
+      ]) {
         expect(parsePeso(bad), isNull, reason: bad);
       }
     });

@@ -14,7 +14,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await db.close();
     });
-    await tester.pumpWidget(ProviderScope(overrides: [dbProvider.overrideWithValue(db)], child: const ExpenseApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dbProvider.overrideWithValue(db)],
+        child: const ExpenseApp(),
+      ),
+    );
     await settle(tester);
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.text('Balance'), findsOneWidget);

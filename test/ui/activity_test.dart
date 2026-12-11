@@ -10,7 +10,13 @@ void main() {
     final now = DateTime.now();
     await tester.runAsync(() async {
       await db.saveTxn(makeTxn(amount: 100, title: 'Jollibee', at: now));
-      await db.saveTxn(makeTxn(amount: 200, title: 'Grab', at: now.subtract(const Duration(days: 1))));
+      await db.saveTxn(
+        makeTxn(
+          amount: 200,
+          title: 'Grab',
+          at: now.subtract(const Duration(days: 1)),
+        ),
+      );
     });
     await pumpWithDb(tester, db, const ActivityScreen());
     expect(find.text('Today'), findsOneWidget);
@@ -36,7 +42,14 @@ void main() {
     final db = memoryDb();
     await tester.runAsync(() async {
       await db.saveTxn(makeTxn(amount: 100, title: 'Jollibee'));
-      await db.saveTxn(makeTxn(amount: 5000, title: 'Payday', type: TxnType.income, categoryId: 'salary'));
+      await db.saveTxn(
+        makeTxn(
+          amount: 5000,
+          title: 'Payday',
+          type: TxnType.income,
+          categoryId: 'salary',
+        ),
+      );
     });
     await pumpWithDb(tester, db, const ActivityScreen());
     await tester.tap(find.widgetWithText(ChoiceChip, 'Income'));
@@ -45,10 +58,20 @@ void main() {
     expect(find.text('Jollibee'), findsNothing);
   });
 
-  testWidgets('last month is hidden by default and shown with All time', (tester) async {
+  testWidgets('last month is hidden by default and shown with All time', (
+    tester,
+  ) async {
     final db = memoryDb();
     final now = DateTime.now();
-    await tester.runAsync(() => db.saveTxn(makeTxn(amount: 100, title: 'Old one', at: DateTime(now.year, now.month - 1, 15))));
+    await tester.runAsync(
+      () => db.saveTxn(
+        makeTxn(
+          amount: 100,
+          title: 'Old one',
+          at: DateTime(now.year, now.month - 1, 15),
+        ),
+      ),
+    );
     await pumpWithDb(tester, db, const ActivityScreen());
     expect(find.text('Old one'), findsNothing);
     await tester.tap(find.widgetWithText(ChoiceChip, 'All time'));

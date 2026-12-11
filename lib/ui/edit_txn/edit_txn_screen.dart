@@ -6,7 +6,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/db.dart';
 import '../../data/providers.dart';
+import '../../domain/budget_alerts.dart';
 import '../../domain/money.dart';
+import '../../platform/notifications.dart';
 import '../widgets/category_picker.dart';
 
 const kAmountError = 'Enter an amount between ₱0.01 and ₱9,999,999.99';
@@ -99,6 +101,25 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
       occurredAt: _when,
     );
     await db.saveTxn(txn);
+    // Alerts only for spending in the current month; an edit counts only the increase.
+    final old = widget.existing;
+    final added =
+        txn.amountCentavos -
+        (old != null &&
+                old.type == TxnType.expense &&
+                monthKey(old.occurredAt) == monthKey(txn.occurredAt)
+            ? old.amountCentavos
+            : 0);
+    if (txn.type == TxnType.expense &&
+        monthKey(txn.occurredAt) == monthKey(now)) {
+      await checkBudgetAlerts(
+        db,
+        ref.read(alertNotifierProvider),
+        month: monthKey(txn.occurredAt),
+        categoryId: txn.categoryId,
+        addedCentavos: added,
+      );
+    }
     if (mounted) Navigator.of(context).maybePop(txn);
   }
 

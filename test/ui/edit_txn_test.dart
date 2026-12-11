@@ -1,5 +1,6 @@
 import 'package:expense_tracker/app.dart';
 import 'package:expense_tracker/data/providers.dart';
+import 'package:expense_tracker/domain/money.dart';
 import 'package:expense_tracker/ui/edit_txn/edit_txn_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,27 @@ void main() {
     expect(txns.single.title, 'Jollibee');
   });
 
+  testWidgets(
+    'saving an expense that crosses 80% of the budget shows an alert',
+    (tester) async {
+      final db = memoryDb();
+      final notify = FakeNotifier();
+      await tester.runAsync(
+        () => db.setBudget(
+          month: monthKey(DateTime.now()),
+          amountCentavos: 100000,
+        ),
+      );
+      await pumpWithDb(tester, db, const EditTxnScreen(), notify: notify);
+      await tester.enterText(find.byKey(const Key('amount')), '850');
+      await tester.tap(find.text('Food & Dining'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('save')));
+      await settle(tester);
+      expect(notify.shown.single.$1, 'Budget at 80%');
+    },
+  );
+
   testWidgets('rejects 12.345 and 0', (tester) async {
     final db = memoryDb();
     await pumpWithDb(tester, db, const EditTxnScreen());
@@ -35,8 +57,16 @@ void main() {
     for (final bad in ['12.345', '0']) {
       await tester.enterText(find.byKey(const Key('amount')), bad);
       await tester.pump();
-      expect(find.text('Enter an amount between ₱0.01 and ₱9,999,999.99'), findsOneWidget, reason: bad);
-      expect(tester.widget<FilledButton>(find.byKey(const Key('save'))).onPressed, isNull, reason: bad);
+      expect(
+        find.text('Enter an amount between ₱0.01 and ₱9,999,999.99'),
+        findsOneWidget,
+        reason: bad,
+      );
+      expect(
+        tester.widget<FilledButton>(find.byKey(const Key('save'))).onPressed,
+        isNull,
+        reason: bad,
+      );
     }
     expect(await allTxns(tester, db), isEmpty);
   });
@@ -80,14 +110,21 @@ void main() {
     expect(await allTxns(tester, db), isEmpty);
   });
 
-  testWidgets('Deposit opens income entry, Withdraw and + open expense entry', (tester) async {
+  testWidgets('Deposit opens income entry, Withdraw and + open expense entry', (
+    tester,
+  ) async {
     final db = memoryDb();
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
       await db.close();
     });
-    await tester.pumpWidget(ProviderScope(overrides: [dbProvider.overrideWithValue(db)], child: const ExpenseApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dbProvider.overrideWithValue(db)],
+        child: const ExpenseApp(),
+      ),
+    );
     await settle(tester);
 
     for (final (button, title) in [
