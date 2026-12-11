@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db.dart';
+import '../scan/scan_screen.dart';
 import 'activity/activity_screen.dart';
 import 'edit_txn/edit_txn_screen.dart';
 import 'home/home_screen.dart';
@@ -29,6 +30,9 @@ class _ShellState extends State<Shell> {
             onViewAll: () => setState(() => _tab = 1),
             onDeposit: () => _add(TxnType.income),
             onWithdraw: () => _add(TxnType.expense),
+            onScan: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const ScanScreen())),
           ),
           const ActivityScreen(),
           const InsightsScreen(),

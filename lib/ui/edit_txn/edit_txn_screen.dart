@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,14 +11,28 @@ import '../../data/providers.dart';
 import '../../domain/budget_alerts.dart';
 import '../../domain/money.dart';
 import '../../platform/notifications.dart';
+import '../../scan/receipt_parser.dart';
+import '../../scan/receipt_store.dart';
 import '../widgets/category_picker.dart';
 
 const kAmountError = 'Enter an amount between ₱0.01 and ₱9,999,999.99';
 
 class EditTxnScreen extends ConsumerStatefulWidget {
-  const EditTxnScreen({super.key, this.type = TxnType.expense, this.existing});
+  const EditTxnScreen({
+    super.key,
+    this.type = TxnType.expense,
+    this.existing,
+    this.prefill,
+    this.receiptPath,
+  });
   final TxnType type;
   final Txn? existing;
+
+  /// From a scan: fills the fields of a new expense.
+  final ParsedReceipt? prefill;
+
+  /// From a scan: photo to keep with the new transaction.
+  final String? receiptPath;
 
   @override
   ConsumerState<EditTxnScreen> createState() => _EditTxnScreenState();
@@ -25,14 +41,20 @@ class EditTxnScreen extends ConsumerStatefulWidget {
 class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
   late TxnType _type = widget.existing?.type ?? widget.type;
   late final _amount = TextEditingController(
-    text: widget.existing == null
-        ? ''
-        : (widget.existing!.amountCentavos / 100).toStringAsFixed(2),
+    text: switch (widget.existing?.amountCentavos ??
+        widget.prefill?.totalCentavos) {
+      final c? => (c / 100).toStringAsFixed(2),
+      null => '',
+    },
   );
-  late final _title = TextEditingController(text: widget.existing?.title ?? '');
+  late final _title = TextEditingController(
+    text: widget.existing?.title ?? widget.prefill?.merchant ?? '',
+  );
   late final _note = TextEditingController(text: widget.existing?.note ?? '');
-  late String? _categoryId = widget.existing?.categoryId;
-  late DateTime _when = widget.existing?.occurredAt ?? DateTime.now();
+  late String? _categoryId =
+      widget.existing?.categoryId ?? widget.prefill?.categoryId;
+  late DateTime _when =
+      widget.existing?.occurredAt ?? widget.prefill?.date ?? DateTime.now();
   bool _saving = false;
 
   int? get _parsed => parsePeso(_amount.text);
@@ -78,10 +100,26 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
         ? (cats[_categoryId]?.name ?? 'Expense')
         : _title.text.trim();
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
+    final id = widget.existing?.id ?? const Uuid().v4();
+    final items = widget.prefill?.items ?? const [];
+    String? receipt;
+    if (widget.existing == null && widget.receiptPath != null) {
+      try {
+        receipt = await ref
+            .read(receiptStoreProvider)
+            .keep(widget.receiptPath!, id);
+      } catch (_) {
+        // The expense matters more than the photo; save without it.
+      }
+    }
     final base =
         widget.existing ??
         Txn(
-          id: const Uuid().v4(),
+          id: id,
+          receiptPath: receipt,
+          itemsJson: items.isEmpty
+              ? null
+              : jsonEncode([for (final i in items) i.toJson()]),
           ownerId: 'local',
           type: _type,
           amountCentavos: 0,

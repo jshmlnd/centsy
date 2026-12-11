@@ -127,7 +127,9 @@ String? _findMerchant(List<String> upper) {
   for (final line in upper.take(5)) {
     final letters = RegExp('[A-Z]').allMatches(line).length;
     final looksLikeName = letters >= 3 && line.contains(RegExp('[AEIOU]'));
-    if (looksLikeName && !_notMerchant.hasMatch(line)) return _titleCase(line.trim());
+    if (looksLikeName && !_notMerchant.hasMatch(line)) {
+      return _titleCase(line.trim());
+    }
   }
   return null;
 }

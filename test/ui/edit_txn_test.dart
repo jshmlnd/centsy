@@ -1,7 +1,10 @@
 import 'package:expense_tracker/app.dart';
 import 'package:expense_tracker/data/providers.dart';
 import 'package:expense_tracker/domain/money.dart';
+import 'package:expense_tracker/scan/receipt_parser.dart';
+import 'package:expense_tracker/scan/receipt_store.dart';
 import 'package:expense_tracker/ui/edit_txn/edit_txn_screen.dart';
+import 'package:expense_tracker/platform/notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +14,56 @@ import 'ui_helpers.dart';
 Future<List<Txn>> allTxns(WidgetTester tester, AppDatabase db) async =>
     (await tester.runAsync(() => db.watchTxns().first))!;
 
+class _Store implements ReceiptStore {
+  @override
+  Future<String> keep(String sourcePath, String txnId) async =>
+      'kept/$txnId.jpg';
+}
+
 void main() {
+  testWidgets(
+    'prefill from a scan fills the fields and keeps items and photo',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+        await db.close();
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dbProvider.overrideWithValue(db),
+            alertNotifierProvider.overrideWithValue(FakeNotifier()),
+            receiptStoreProvider.overrideWithValue(_Store()),
+          ],
+          child: MaterialApp(
+            home: EditTxnScreen(
+              prefill: ParsedReceipt(
+                merchant: 'Jollibee',
+                date: DateTime(2026, 12, 10, 12, 41),
+                totalCentavos: 26100,
+                items: const [ReceiptItem('Chickenjoy', 9900)],
+                categoryId: 'food',
+              ),
+              receiptPath: 'photo.jpg',
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      expect(find.text('261.00'), findsOneWidget);
+      expect(find.text('Jollibee'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('save')));
+      await settle(tester);
+      final t = (await allTxns(tester, db)).single;
+      expect(t.amountCentavos, 26100);
+      expect(t.occurredAt, DateTime(2026, 12, 10, 12, 41));
+      expect(t.receiptPath, 'kept/${t.id}.jpg');
+      expect(t.itemsJson, contains('Chickenjoy'));
+    },
+  );
+
   testWidgets('saves an expense', (tester) async {
     final db = memoryDb();
     await pumpWithDb(tester, db, const EditTxnScreen());
