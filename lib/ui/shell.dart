@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db.dart';
+import 'activity/activity_screen.dart';
 import 'edit_txn/edit_txn_screen.dart';
 import 'home/home_screen.dart';
 
@@ -26,7 +27,7 @@ class _ShellState extends State<Shell> {
           onDeposit: () => _add(TxnType.income),
           onWithdraw: () => _add(TxnType.expense),
         ),
-        const Center(child: Text('Activity')),
+        const ActivityScreen(),
         const Center(child: Text('Insights')),
         const Center(child: Text('Profile')),
       ]),
