@@ -4,6 +4,7 @@ import '../data/db.dart';
 import 'activity/activity_screen.dart';
 import 'edit_txn/edit_txn_screen.dart';
 import 'home/home_screen.dart';
+import 'insights/insights_screen.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -30,7 +31,7 @@ class _ShellState extends State<Shell> {
             onWithdraw: () => _add(TxnType.expense),
           ),
           const ActivityScreen(),
-          const Center(child: Text('Insights')),
+          const InsightsScreen(),
           const Center(child: Text('Profile')),
         ],
       ),
