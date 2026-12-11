@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/db.dart';
+import 'edit_txn/edit_txn_screen.dart';
 import 'home/home_screen.dart';
 
 class Shell extends StatefulWidget {
@@ -12,17 +14,24 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
 
+  void _add(TxnType type) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EditTxnScreen(type: type)));
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _tab, children: [
-        HomeScreen(onViewAll: () => setState(() => _tab = 1)),
+        HomeScreen(
+          onViewAll: () => setState(() => _tab = 1),
+          onDeposit: () => _add(TxnType.income),
+          onWithdraw: () => _add(TxnType.expense),
+        ),
         const Center(child: Text('Activity')),
         const Center(child: Text('Insights')),
         const Center(child: Text('Profile')),
       ]),
       floatingActionButton: FloatingActionButton(
-        onPressed: null,
+        onPressed: () => _add(TxnType.expense),
         tooltip: 'Add transaction',
         shape: const CircleBorder(),
         child: const Icon(Icons.add),
