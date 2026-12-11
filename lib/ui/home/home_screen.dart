@@ -37,9 +37,11 @@ class HomeScreen extends ConsumerWidget {
       balanceAtMonthStart: start,
     );
     final net = balance - start;
+    final up = net >= 0;
+    // No % in a wallet's first month: the start balance is ₱0, so show pesos.
     final change = pct != null
-        ? '${pct >= 0 ? '↗' : '↘'} ${pct.abs().toStringAsFixed(2)}% this month'
-        : '${net >= 0 ? '+' : '-'}${formatPeso(net.abs())} this month';
+        ? '${pct.abs().toStringAsFixed(2)}% this month'
+        : '${formatPeso(net.abs())} this month';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -87,9 +89,24 @@ class HomeScreen extends ConsumerWidget {
                       color: Colors.white24,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      change,
-                      style: const TextStyle(color: Colors.white),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          up ? Icons.north_east : Icons.south_east,
+                          key: Key(up ? 'change_up' : 'change_down'),
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          change,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
