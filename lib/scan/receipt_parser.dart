@@ -126,11 +126,8 @@ String _titleCase(String s) => s.replaceAllMapped(
 String? _findMerchant(List<String> upper) {
   for (final line in upper.take(5)) {
     final letters = RegExp('[A-Z]').allMatches(line).length;
-    if (letters < 3 ||
-        !line.contains(RegExp('[AEIOU]')) ||
-        _notMerchant.hasMatch(line))
-      continue;
-    return _titleCase(line.trim());
+    final looksLikeName = letters >= 3 && line.contains(RegExp('[AEIOU]'));
+    if (looksLikeName && !_notMerchant.hasMatch(line)) return _titleCase(line.trim());
   }
   return null;
 }
