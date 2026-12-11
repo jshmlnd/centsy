@@ -46,10 +46,14 @@ MonthSummary summarizeMonth({
   final prev = _spendByCategory(previousMonth);
   final total = now.values.fold(0, (a, b) => a + b);
   final prevTotal = prev.values.fold(0, (a, b) => a + b);
-  final income = month.where((t) => t.type == TxnType.income).fold(0, (a, t) => a + t.amountCentavos);
+  final income = month
+      .where((t) => t.type == TxnType.income)
+      .fold(0, (a, t) => a + t.amountCentavos);
 
-  final byCategory = [for (final e in now.entries) CategorySpend(e.key, e.value, categoryLimits[e.key])]
-    ..sort((a, b) => b.spent.compareTo(a.spent));
+  final byCategory = [
+    for (final e in now.entries)
+      CategorySpend(e.key, e.value, categoryLimits[e.key]),
+  ]..sort((a, b) => b.spent.compareTo(a.spent));
 
   String? jump;
   var bestIncrease = 0;
@@ -78,7 +82,9 @@ BudgetLevel budgetLevel(int spent, int? budget) {
 }
 
 /// Null when the month started at zero (Home then shows the net amount).
-double? balanceChangePct({required int balanceNow, required int balanceAtMonthStart}) =>
-    balanceAtMonthStart == 0
-        ? null
-        : (balanceNow - balanceAtMonthStart) / balanceAtMonthStart.abs() * 100;
+double? balanceChangePct({
+  required int balanceNow,
+  required int balanceAtMonthStart,
+}) => balanceAtMonthStart == 0
+    ? null
+    : (balanceNow - balanceAtMonthStart) / balanceAtMonthStart.abs() * 100;

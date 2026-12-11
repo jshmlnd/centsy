@@ -37,8 +37,15 @@ class CategoryIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
-      child: Icon(categoryIcons[category?.icon] ?? Icons.label, color: color, size: size * 0.5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        categoryIcons[category?.icon] ?? Icons.label,
+        color: color,
+        size: size * 0.5,
+      ),
     );
   }
 }

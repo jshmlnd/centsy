@@ -15,22 +15,25 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
 
-  void _add(TxnType type) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EditTxnScreen(type: type)));
+  void _add(TxnType type) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => EditTxnScreen(type: type)));
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _tab, children: [
-        HomeScreen(
-          onViewAll: () => setState(() => _tab = 1),
-          onDeposit: () => _add(TxnType.income),
-          onWithdraw: () => _add(TxnType.expense),
-        ),
-        const ActivityScreen(),
-        const Center(child: Text('Insights')),
-        const Center(child: Text('Profile')),
-      ]),
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          HomeScreen(
+            onViewAll: () => setState(() => _tab = 1),
+            onDeposit: () => _add(TxnType.income),
+            onWithdraw: () => _add(TxnType.expense),
+          ),
+          const ActivityScreen(),
+          const Center(child: Text('Insights')),
+          const Center(child: Text('Profile')),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _add(TxnType.expense),
         tooltip: 'Add transaction',
@@ -41,10 +44,26 @@ class _ShellState extends State<Shell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Activity'),
-          NavigationDestination(icon: Icon(Icons.pie_chart_outline), selectedIcon: Icon(Icons.pie_chart), label: 'Insights'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Activity',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.pie_chart_outline),
+            selectedIcon: Icon(Icons.pie_chart),
+            label: 'Insights',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
       ),
     );

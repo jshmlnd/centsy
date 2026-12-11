@@ -5,7 +5,12 @@ import '../../domain/money.dart';
 import '../../theme.dart';
 
 class BudgetBar extends StatelessWidget {
-  const BudgetBar({super.key, required this.spent, required this.budget, this.label = 'Spent this month'});
+  const BudgetBar({
+    super.key,
+    required this.spent,
+    required this.budget,
+    this.label = 'Spent this month',
+  });
   final int spent;
   final int? budget;
   final String label;
@@ -25,12 +30,16 @@ class BudgetBar extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Text(label, style: const TextStyle(color: Colors.black54)),
-              const Spacer(),
-              Text('${formatPeso(spent)} of ${formatPeso(budget!)}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-            ]),
+            Row(
+              children: [
+                Text(label, style: const TextStyle(color: Colors.black54)),
+                const Spacer(),
+                Text(
+                  '${formatPeso(spent)} of ${formatPeso(budget!)}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),

@@ -23,7 +23,10 @@ class EditTxnScreen extends ConsumerStatefulWidget {
 class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
   late TxnType _type = widget.existing?.type ?? widget.type;
   late final _amount = TextEditingController(
-      text: widget.existing == null ? '' : (widget.existing!.amountCentavos / 100).toStringAsFixed(2));
+    text: widget.existing == null
+        ? ''
+        : (widget.existing!.amountCentavos / 100).toStringAsFixed(2),
+  );
   late final _title = TextEditingController(text: widget.existing?.title ?? '');
   late final _note = TextEditingController(text: widget.existing?.note ?? '');
   late String? _categoryId = widget.existing?.categoryId;
@@ -49,8 +52,19 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (d == null || !mounted) return;
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_when));
-    setState(() => _when = DateTime(d.year, d.month, d.day, t?.hour ?? _when.hour, t?.minute ?? _when.minute));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_when),
+    );
+    setState(
+      () => _when = DateTime(
+        d.year,
+        d.month,
+        d.day,
+        t?.hour ?? _when.hour,
+        t?.minute ?? _when.minute,
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -58,9 +72,12 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
     final db = ref.read(dbProvider);
     final cats = ref.read(categoryMapProvider).value ?? const {};
     final now = DateTime.now();
-    final title = _title.text.trim().isEmpty ? (cats[_categoryId]?.name ?? 'Expense') : _title.text.trim();
+    final title = _title.text.trim().isEmpty
+        ? (cats[_categoryId]?.name ?? 'Expense')
+        : _title.text.trim();
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
-    final base = widget.existing ??
+    final base =
+        widget.existing ??
         Txn(
           id: const Uuid().v4(),
           ownerId: 'local',
@@ -92,8 +109,14 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
         title: const Text('Delete this transaction?'),
         content: const Text('It will be removed from your history and totals.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -107,14 +130,20 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
     final showError = _amount.text.isNotEmpty && _parsed == null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing != null
-            ? 'Edit transaction'
-            : _type == TxnType.income
-                ? 'New income'
-                : 'New expense'),
+        title: Text(
+          widget.existing != null
+              ? 'Edit transaction'
+              : _type == TxnType.income
+              ? 'New income'
+              : 'New expense',
+        ),
         actions: [
           if (widget.existing != null)
-            IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete),
+            IconButton(
+              tooltip: 'Delete',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _delete,
+            ),
         ],
       ),
       body: ListView(
@@ -150,7 +179,9 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
             key: const Key('title'),
             controller: _title,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Title or shop (optional)'),
+            decoration: const InputDecoration(
+              labelText: 'Title or shop (optional)',
+            ),
           ),
           const SizedBox(height: 20),
           const Text('Category', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -180,7 +211,9 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
           child: FilledButton(
             key: const Key('save'),
             onPressed: _canSave ? _save : null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             child: const Text('Save'),
           ),
         ),

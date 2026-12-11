@@ -5,11 +5,17 @@ import '../../data/db.dart';
 import '../../domain/money.dart';
 import 'category_icon.dart';
 
-String signedAmount(Txn t) =>
-    t.type == TxnType.income ? '+${formatPeso(t.amountCentavos)}' : formatPeso(-t.amountCentavos);
+String signedAmount(Txn t) => t.type == TxnType.income
+    ? '+${formatPeso(t.amountCentavos)}'
+    : formatPeso(-t.amountCentavos);
 
 class TxnTile extends StatelessWidget {
-  const TxnTile({super.key, required this.txn, required this.category, this.onTap});
+  const TxnTile({
+    super.key,
+    required this.txn,
+    required this.category,
+    this.onTap,
+  });
   final Txn txn;
   final TxnCategory? category;
   final VoidCallback? onTap;
@@ -20,7 +26,9 @@ class TxnTile extends StatelessWidget {
       onTap: onTap,
       leading: CategoryIcon(category),
       title: Text(txn.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${category?.name ?? 'Uncategorised'} · ${DateFormat('MMM d, h:mm a').format(txn.occurredAt)}'),
+      subtitle: Text(
+        '${category?.name ?? 'Uncategorised'} · ${DateFormat('MMM d, h:mm a').format(txn.occurredAt)}',
+      ),
       trailing: Text(
         signedAmount(txn),
         style: TextStyle(

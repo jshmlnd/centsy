@@ -24,4 +24,5 @@ int? parsePeso(String input) {
   return total <= 0 || total > kMaxCentavos ? null : total;
 }
 
-String monthKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
+String monthKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}';

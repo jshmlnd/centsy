@@ -13,7 +13,8 @@ class Txns extends Table {
   TextColumn get id => text()();
   TextColumn get ownerId => text().withDefault(const Constant('local'))();
   TextColumn get type => textEnum<TxnType>()();
-  IntColumn get amountCentavos => integer().check(const CustomExpression<bool>('amount_centavos > 0'))();
+  IntColumn get amountCentavos =>
+      integer().check(const CustomExpression<bool>('amount_centavos > 0'))();
   TextColumn get categoryId => text()();
   TextColumn get title => text()();
   TextColumn get note => text().nullable()();
@@ -90,37 +91,48 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          final now = DateTime.now();
-          await batch((b) {
-            for (final (i, (id, name, icon, color, type)) in seedCategories.indexed) {
-              b.insert(
-                categories,
-                CategoriesCompanion.insert(
-                  id: id,
-                  name: name,
-                  icon: icon,
-                  colorValue: color,
-                  type: type,
-                  sortOrder: i,
-                  updatedAt: now,
-                ),
-              );
-            }
-          });
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      final now = DateTime.now();
+      await batch((b) {
+        for (final (i, (id, name, icon, color, type))
+            in seedCategories.indexed) {
+          b.insert(
+            categories,
+            CategoriesCompanion.insert(
+              id: id,
+              name: name,
+              icon: icon,
+              colorValue: color,
+              type: type,
+              sortOrder: i,
+              updatedAt: now,
+            ),
+          );
+        }
+      });
+    },
+  );
 
   // Transactions
 
   Future<void> saveTxn(Txn t) =>
       into(txns).insertOnConflictUpdate(t.copyWith(updatedAt: DateTime.now()));
 
-  Future<void> deleteTxn(String id) => (update(txns)..where((t) => t.id.equals(id)))
-      .write(TxnsCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now())));
+  Future<void> deleteTxn(String id) =>
+      (update(txns)..where((t) => t.id.equals(id))).write(
+        TxnsCompanion(
+          deleted: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
 
-  Stream<List<Txn>> watchTxns({String? search, String? categoryId, TxnType? type, String? month}) {
+  Stream<List<Txn>> watchTxns({
+    String? search,
+    String? categoryId,
+    TxnType? type,
+    String? month,
+  }) {
     final q = select(txns)..where((t) => t.deleted.equals(false));
     if (search != null && search.trim().isNotEmpty) {
       final like = '%${search.trim()}%';
@@ -130,7 +142,11 @@ class AppDatabase extends _$AppDatabase {
     if (type != null) q.where((t) => t.type.equalsValue(type));
     if (month != null) {
       final (start, end) = monthRange(month);
-      q.where((t) => t.occurredAt.isBiggerOrEqualValue(start) & t.occurredAt.isSmallerThanValue(end));
+      q.where(
+        (t) =>
+            t.occurredAt.isBiggerOrEqualValue(start) &
+            t.occurredAt.isSmallerThanValue(end),
+      );
     }
     q.orderBy([(t) => OrderingTerm.desc(t.occurredAt)]);
     return q.watch();
@@ -138,22 +154,27 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<Txn>> txnsInMonth(String month) => watchTxns(month: month).first;
 
-  static const _balanceSql = "SELECT COALESCE(SUM(CASE WHEN type = 'income' "
+  static const _balanceSql =
+      "SELECT COALESCE(SUM(CASE WHEN type = 'income' "
       'THEN amount_centavos ELSE -amount_centavos END), 0) AS b FROM txns WHERE deleted = 0';
 
-  Stream<int> watchBalance() => customSelect(_balanceSql, readsFrom: {txns})
-      .watchSingle()
-      .map((r) => r.read<int>('b'));
+  Stream<int> watchBalance() => customSelect(
+    _balanceSql,
+    readsFrom: {txns},
+  ).watchSingle().map((r) => r.read<int>('b'));
 
   Future<int> balanceBefore(DateTime t) => customSelect(
-        '$_balanceSql AND occurred_at < ?',
-        variables: [Variable.withDateTime(t)],
-        readsFrom: {txns},
-      ).getSingle().then((r) => r.read<int>('b'));
+    '$_balanceSql AND occurred_at < ?',
+    variables: [Variable.withDateTime(t)],
+    readsFrom: {txns},
+  ).getSingle().then((r) => r.read<int>('b'));
 
   // Categories
 
-  Stream<List<TxnCategory>> watchCategories({TxnType? type, bool includeArchived = false}) {
+  Stream<List<TxnCategory>> watchCategories({
+    TxnType? type,
+    bool includeArchived = false,
+  }) {
     final q = select(categories)..where((c) => c.deleted.equals(false));
     if (type != null) q.where((c) => c.type.equalsValue(type));
     if (!includeArchived) q.where((c) => c.archived.equals(false));
@@ -162,60 +183,81 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> saveCategory(TxnCategory c) =>
-      into(categories).insertOnConflictUpdate(c.copyWith(updatedAt: DateTime.now()));
+      into(categories)
+          .insertOnConflictUpdate(c.copyWith(updatedAt: DateTime.now()));
 
-  Future<void> archiveCategory(String id) => (update(categories)..where((c) => c.id.equals(id)))
-      .write(CategoriesCompanion(archived: const Value(true), updatedAt: Value(DateTime.now())));
+  Future<void> archiveCategory(String id) =>
+      (update(categories)..where((c) => c.id.equals(id))).write(
+        CategoriesCompanion(
+          archived: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
 
   // Budgets
 
-  static String budgetId(String month, String? categoryId) => '$month:${categoryId ?? 'all'}';
+  static String budgetId(String month, String? categoryId) =>
+      '$month:${categoryId ?? 'all'}';
 
   Future<int?> _budget(String id) async {
-    final row = await (select(budgets)..where((b) => b.id.equals(id) & b.deleted.equals(false)))
-        .getSingleOrNull();
+    final row =
+        await (select(budgets)
+              ..where((b) => b.id.equals(id) & b.deleted.equals(false)))
+            .getSingleOrNull();
     return row?.amountCentavos;
   }
 
   Future<int?> effectiveBudget(String month, {String? categoryId}) async =>
-      await _budget(budgetId(month, categoryId)) ?? await _budget(budgetId('default', categoryId));
+      await _budget(budgetId(month, categoryId)) ??
+      await _budget(budgetId('default', categoryId));
 
   /// Emits whenever any budget changes.
   Stream<void> watchBudgetChanges() => select(budgets).watch();
 
-  Future<void> setBudget({required String month, String? categoryId, required int? amountCentavos}) async {
+  Future<void> setBudget({
+    required String month,
+    String? categoryId,
+    required int? amountCentavos,
+  }) async {
     final id = budgetId(month, categoryId);
     final now = DateTime.now();
     if (amountCentavos == null) {
-      await (update(budgets)..where((b) => b.id.equals(id)))
-          .write(BudgetsCompanion(deleted: const Value(true), updatedAt: Value(now)));
+      await (update(budgets)..where((b) => b.id.equals(id))).write(
+        BudgetsCompanion(deleted: const Value(true), updatedAt: Value(now)),
+      );
       return;
     }
-    await into(budgets).insertOnConflictUpdate(BudgetsCompanion.insert(
-      id: id,
-      month: month,
-      categoryId: Value(categoryId),
-      amountCentavos: amountCentavos,
-      updatedAt: now,
-      deleted: const Value(false),
-    ));
+    await into(budgets).insertOnConflictUpdate(
+      BudgetsCompanion.insert(
+        id: id,
+        month: month,
+        categoryId: Value(categoryId),
+        amountCentavos: amountCentavos,
+        updatedAt: now,
+        deleted: const Value(false),
+      ),
+    );
   }
 
   // Alerts and settings
 
   Future<bool> markAlertSent(String key) => transaction(() async {
-        final exists = await (select(alertLog)..where((a) => a.key.equals(key))).getSingleOrNull();
-        if (exists != null) return false;
-        await into(alertLog).insert(AlertLogCompanion.insert(key: key));
-        return true;
-      });
+    final exists = await (select(
+      alertLog,
+    )..where((a) => a.key.equals(key))).getSingleOrNull();
+    if (exists != null) return false;
+    await into(alertLog).insert(AlertLogCompanion.insert(key: key));
+    return true;
+  });
 
-  Future<String?> getSetting(String key) async =>
-      (await (select(settings)..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+  Future<String?> getSetting(String key) async => (await (select(
+    settings,
+  )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
 
-  Stream<String?> watchSetting(String key) =>
-      (select(settings)..where((s) => s.key.equals(key))).watchSingleOrNull().map((s) => s?.value);
+  Stream<String?> watchSetting(String key) => (select(
+    settings,
+  )..where((s) => s.key.equals(key))).watchSingleOrNull().map((s) => s?.value);
 
-  Future<void> setSetting(String key, String value) =>
-      into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  Future<void> setSetting(String key, String value) => into(settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 }

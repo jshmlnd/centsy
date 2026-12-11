@@ -15,6 +15,10 @@ final ThemeData appTheme = ThemeData(
   useMaterial3: true,
   colorScheme: ColorScheme.fromSeed(seedColor: kPurple, primary: kPurple),
   scaffoldBackgroundColor: const Color(0xFFF6F5FB),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    backgroundColor: kPurple,
+    foregroundColor: Colors.white,
+  ),
   cardTheme: CardThemeData(
     color: Colors.white,
     elevation: 0,
