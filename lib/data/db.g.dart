@@ -46,7 +46,7 @@ class $TxnsTable extends Txns with TableInfo<$TxnsTable, Txn> {
     'amount_centavos',
     aliasedName,
     false,
-    check: () => ComparableExpr(amountCentavos).isBiggerThanValue(0),
+    check: () => const CustomExpression<bool>('amount_centavos > 0'),
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );

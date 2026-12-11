@@ -1,4 +1,3 @@
-import 'package:expense_tracker/data/db.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';

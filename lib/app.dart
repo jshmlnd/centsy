@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'ui/shell.dart';
 
 class ExpenseApp extends StatelessWidget {
   const ExpenseApp({super.key});
@@ -11,7 +12,7 @@ class ExpenseApp extends StatelessWidget {
       title: 'Expense Tracker',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const Scaffold(body: Center(child: Text('Expense Tracker'))),
+      home: const Shell(),
     );
   }
 }

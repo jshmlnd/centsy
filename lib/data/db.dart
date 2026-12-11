@@ -13,7 +13,7 @@ class Txns extends Table {
   TextColumn get id => text()();
   TextColumn get ownerId => text().withDefault(const Constant('local'))();
   TextColumn get type => textEnum<TxnType>()();
-  IntColumn get amountCentavos => integer().check(amountCentavos.isBiggerThanValue(0))();
+  IntColumn get amountCentavos => integer().check(const CustomExpression<bool>('amount_centavos > 0'))();
   TextColumn get categoryId => text()();
   TextColumn get title => text()();
   TextColumn get note => text().nullable()();
@@ -179,6 +179,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<int?> effectiveBudget(String month, {String? categoryId}) async =>
       await _budget(budgetId(month, categoryId)) ?? await _budget(budgetId('default', categoryId));
+
+  /// Emits whenever any budget changes.
+  Stream<void> watchBudgetChanges() => select(budgets).watch();
 
   Future<void> setBudget({required String month, String? categoryId, required int? amountCentavos}) async {
     final id = budgetId(month, categoryId);
