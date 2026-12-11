@@ -6,6 +6,7 @@ import 'activity/activity_screen.dart';
 import 'edit_txn/edit_txn_screen.dart';
 import 'home/home_screen.dart';
 import 'insights/insights_screen.dart';
+import 'profile/profile_screen.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -36,7 +37,7 @@ class _ShellState extends State<Shell> {
           ),
           const ActivityScreen(),
           const InsightsScreen(),
-          const Center(child: Text('Profile')),
+          const ProfileScreen(),
         ],
       ),
       floatingActionButton: FloatingActionButton(

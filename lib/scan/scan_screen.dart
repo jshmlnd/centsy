@@ -14,6 +14,7 @@ import '../platform/notifications.dart';
 import '../theme.dart';
 import '../ui/edit_txn/edit_txn_screen.dart';
 import '../ui/widgets/category_picker.dart';
+import '../ui/widgets/text_dialog.dart';
 import 'added_confirmation.dart';
 import 'ocr.dart';
 import 'photo_picker.dart';
@@ -137,23 +138,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     });
   }
 
-  Future<String?> _askText(
-    String title,
-    String? initial, {
-    bool money = false,
-  }) => showDialog<String>(
-    context: context,
-    builder: (_) => _TextDialog(title: title, initial: initial, money: money),
-  );
-
   Future<void> _editMerchant() async {
-    final v = await _askText('Merchant', _merchant);
+    final v = await askText(context, 'Merchant', _merchant);
     if (v == null) return;
     setState(() => _merchant = v.trim().isEmpty ? null : v.trim());
   }
 
   Future<void> _editTotal() async {
-    final v = await _askText(
+    final v = await askText(
+      context,
       'Total',
       _total == null ? null : (_total! / 100).toStringAsFixed(2),
       money: true,
@@ -540,62 +533,6 @@ class _GlassButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _TextDialog extends StatefulWidget {
-  const _TextDialog({
-    required this.title,
-    required this.initial,
-    required this.money,
-  });
-  final String title;
-  final String? initial;
-  final bool money;
-
-  @override
-  State<_TextDialog> createState() => _TextDialogState();
-}
-
-class _TextDialogState extends State<_TextDialog> {
-  late final _c = TextEditingController(text: widget.initial ?? '');
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final invalid =
-        widget.money && _c.text.trim().isNotEmpty && parsePeso(_c.text) == null;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: const Key('edit_value'),
-        controller: _c,
-        autofocus: true,
-        keyboardType: widget.money
-            ? const TextInputType.numberWithOptions(decimal: true)
-            : TextInputType.text,
-        decoration: InputDecoration(
-          prefixText: widget.money ? '₱ ' : null,
-          errorText: invalid ? kAmountError : null,
-        ),
-        onChanged: (_) => setState(() {}),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: invalid ? null : () => Navigator.pop(context, _c.text),
-          child: const Text('OK'),
-        ),
-      ],
     );
   }
 }
