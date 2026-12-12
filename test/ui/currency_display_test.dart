@@ -24,7 +24,7 @@ void main() {
       const CurrencyScope(currency: Currency.usd, child: HomeScreen()),
     );
     expect(find.text('\$23,097.00'), findsOneWidget);
-    expect(find.text('left of your \$25,000.00 budget'), findsOneWidget);
+    expect(find.text('-7.61% this month'), findsOneWidget);
     expect(find.text('\$1,903.00 of \$25,000.00'), findsOneWidget);
     expect(find.textContaining('₱'), findsNothing);
   });

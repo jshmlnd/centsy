@@ -45,9 +45,12 @@ class HomeScreen extends ConsumerWidget {
 
     // The note shows what's left to spend this month; without a budget, what's spent.
     final left = budget == null ? null : budget - spent;
-    // Once income is logged: how much of budget + income is still unspent.
-    final leftShare = left != null && left >= 0 && income > 0
-        ? left / budget!
+    // This month's income minus spending, as a share of the budget you set
+    // (the provider's budget already has income added to it).
+    final base = budget == null ? 0 : budget - income;
+    final change =
+        left != null && left >= 0 && base > 0 && (income > 0 || spent > 0)
+        ? (income - spent) / base
         : null;
     final caption = switch (left) {
       null => 'spent this month · no budget set',
@@ -70,7 +73,7 @@ class HomeScreen extends ConsumerWidget {
                   amount: left ?? spent,
                   over: left != null && left < 0,
                   caption: caption,
-                  leftShare: leftShare,
+                  change: change,
                   wallet: wallet,
                   kind: kind,
                   brand: brand,
@@ -167,7 +170,7 @@ class _BalanceNote extends StatelessWidget {
     required this.amount,
     required this.over,
     required this.caption,
-    required this.leftShare,
+    required this.change,
     required this.wallet,
     required this.kind,
     required this.brand,
@@ -177,7 +180,7 @@ class _BalanceNote extends StatelessWidget {
   final int amount;
   final bool over;
   final String caption;
-  final double? leftShare;
+  final double? change;
   final String wallet;
   final WalletKind kind;
   final WalletBrand? brand;
@@ -186,12 +189,10 @@ class _BalanceNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percentLeft = leftShare == null
-        ? null
-        : '${(leftShare! * 100).toStringAsFixed(2)}% left this month';
+    final percent = change == null ? null : _signedPercent(change!);
     return Semantics(
       container: true,
-      label: '$wallet: ${context.money(amount)} ${percentLeft ?? caption}',
+      label: '$wallet: ${context.money(amount)} ${percent ?? caption}',
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -250,7 +251,7 @@ class _BalanceNote extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  if (percentLeft == null)
+                  if (percent == null)
                     Text(
                       caption,
                       style: TextStyle(
@@ -260,11 +261,7 @@ class _BalanceNote extends StatelessWidget {
                       ),
                     )
                   else
-                    _LeftIndicator(
-                      label: percentLeft,
-                      // A fifth or less left: the same line as the 80% alert.
-                      low: leftShare! <= 0.2,
-                    ),
+                    _ChangeIndicator(change: change!, label: percent),
                   const SizedBox(height: 28),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -309,16 +306,28 @@ class _BalanceNote extends StatelessWidget {
   }
 }
 
-class _LeftIndicator extends StatelessWidget {
-  const _LeftIndicator({required this.label, required this.low});
+String _signedPercent(double change) {
+  final sign = change > 0
+      ? '+'
+      : change < 0
+      ? '-'
+      : '';
+  return '$sign${(change.abs() * 100).toStringAsFixed(2)}% this month';
+}
 
+class _ChangeIndicator extends StatelessWidget {
+  const _ChangeIndicator({required this.change, required this.label});
+
+  final double change;
   final String label;
-  final bool low;
 
   @override
   Widget build(BuildContext context) {
-    final color = low ? kRed : kIncomeText;
-    final icon = low ? Icons.south_east : Icons.north_east;
+    final (color, icon) = change > 0
+        ? (kIncomeText, Icons.north_east)
+        : change < 0
+        ? (kRed, Icons.south_east)
+        : (kInkSoft, Icons.east);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
@@ -332,12 +341,14 @@ class _LeftIndicator extends StatelessWidget {
           children: [
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
