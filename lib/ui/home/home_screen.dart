@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
-import '../../domain/money.dart';
 import '../../domain/wallet_brands.dart';
 import '../../theme.dart';
 import '../tour/tour_targets.dart';
@@ -13,6 +12,7 @@ import '../widgets/guilloche.dart';
 import '../widgets/motion.dart';
 import '../widgets/txn_tile.dart';
 import '../widgets/wallet_mark.dart';
+import '../widgets/currency_scope.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -46,8 +46,8 @@ class HomeScreen extends ConsumerWidget {
     final left = budget == null ? null : budget - spent;
     final caption = switch (left) {
       null => 'spent this month · no budget set',
-      < 0 => 'over your ${formatPeso(budget!)} budget',
-      _ => 'left of your ${formatPeso(budget!)} budget',
+      < 0 => 'over your ${context.money(budget!)} budget',
+      _ => 'left of your ${context.money(budget!)} budget',
     };
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -180,7 +180,7 @@ class _BalanceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: '$wallet: ${formatPeso(amount)} $caption',
+      label: '$wallet: ${context.money(amount)} $caption',
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -234,7 +234,7 @@ class _BalanceNote extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: RollingFigure(
-                      formatPeso(amount),
+                      context.money(amount),
                       style: figures(46, color: over ? kRed : kInk),
                     ),
                   ),
@@ -300,7 +300,10 @@ class _Microprint extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Text(
-        List.filled(16, '${name.toUpperCase()} · ₱ ·').join(' '),
+        List.filled(
+          16,
+          '${name.toUpperCase()} · ${context.currency.symbol} ·',
+        ).join(' '),
         maxLines: 1,
         overflow: TextOverflow.clip,
         softWrap: false,

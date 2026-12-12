@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/money.dart';
 import 'db.dart';
+import '../domain/currency.dart';
 
 /// Overridden in tests to move time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -95,6 +96,10 @@ final thisMonthBudgetProvider = StreamProvider<(int, int?)>((ref) {
       .map((l) => l.fold(0, (a, t) => a + t.amountCentavos));
   return spent.asyncMap((s) async => (s, await db.effectiveBudget(month)));
 });
+
+final currencyProvider = Provider<Currency>(
+  (ref) => Currency.fromCode(ref.watch(settingProvider('currency')).value),
+);
 
 final settingProvider = StreamProvider.family<String?, String>(
   (ref, key) => ref.watch(dbProvider).watchSetting(key),

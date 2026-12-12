@@ -23,6 +23,7 @@ import 'receipt_parser.dart';
 import 'receipt_store.dart';
 import 'receipt_view.dart';
 import 'scan_result_card.dart';
+import '../ui/widgets/currency_scope.dart';
 
 enum _Stage { start, reading, result, added }
 
@@ -152,10 +153,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     final v = await askText(
       context,
       'Total',
-      _total == null ? null : (_total! / 100).toStringAsFixed(2),
+      _total == null ? null : inputFromMinor(_total!, context.currency),
       money: true,
     );
-    if (v != null) setState(() => _total = parsePeso(v));
+    if (v != null) setState(() => _total = parseMoney(v, context.currency));
   }
 
   Future<void> _editDate() async {
@@ -204,7 +205,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           for (final i in _items)
             ListTile(
               title: Text(i.name),
-              trailing: Text(formatPeso(i.amountCentavos)),
+              trailing: Text(context.money(i.amountCentavos)),
             ),
         ],
       ),

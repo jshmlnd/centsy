@@ -5,6 +5,7 @@ import 'data/providers.dart';
 import 'theme.dart';
 import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/shell.dart';
+import 'ui/widgets/currency_scope.dart';
 
 class ExpenseApp extends StatelessWidget {
   const ExpenseApp({super.key});
@@ -28,6 +29,10 @@ class AppGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final onboarded = ref.watch(settingProvider('onboarded'));
     if (!onboarded.hasValue) return const Scaffold(backgroundColor: kPaper);
-    return onboarded.value == 'yes' ? const Shell() : const OnboardingFlow();
+    if (onboarded.value != 'yes') return const OnboardingFlow();
+    return CurrencyScope(
+      currency: ref.watch(currencyProvider),
+      child: const Shell(),
+    );
   }
 }

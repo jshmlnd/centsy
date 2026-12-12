@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/money.dart';
-import '../edit_txn/edit_txn_screen.dart' show kAmountError;
+import 'currency_scope.dart';
 
 /// Asks for one line of text; null when cancelled. [money] checks it is a valid amount.
 Future<String?> askText(
@@ -41,7 +41,9 @@ class TextDialogState extends State<TextDialog> {
   @override
   Widget build(BuildContext context) {
     final invalid =
-        widget.money && _c.text.trim().isNotEmpty && parsePeso(_c.text) == null;
+        widget.money &&
+        _c.text.trim().isNotEmpty &&
+        parseMoney(_c.text, context.currency) == null;
     return AlertDialog(
       title: Text(widget.title),
       content: TextField(
@@ -49,11 +51,13 @@ class TextDialogState extends State<TextDialog> {
         controller: _c,
         autofocus: true,
         keyboardType: widget.money
-            ? const TextInputType.numberWithOptions(decimal: true)
+            ? TextInputType.numberWithOptions(
+                decimal: context.currency.decimals > 0,
+              )
             : TextInputType.text,
         decoration: InputDecoration(
-          prefixText: widget.money ? '₱ ' : null,
-          errorText: invalid ? kAmountError : null,
+          prefixText: widget.money ? '${context.currency.symbol} ' : null,
+          errorText: invalid ? moneyError(context.currency) : null,
         ),
         onChanged: (_) => setState(() {}),
       ),

@@ -1,4 +1,4 @@
-import '../domain/money.dart' show kMaxCentavos;
+import '../domain/money.dart' show kMaxMinor;
 import 'category_keywords.dart';
 
 class ReceiptItem {
@@ -67,7 +67,7 @@ final _notTotal = RegExp(r'SUB|VAT|QTY|ITEM|DISCOUNT|SAVINGS');
           _lastAmount(line) ??
           (_bareAmount.hasMatch(next) ? _lastAmount(next) : null);
       // Out of the app's range: let the person type it rather than save a misread.
-      final ok = amount != null && amount > 0 && amount <= kMaxCentavos;
+      final ok = amount != null && amount > 0 && amount <= kMaxMinor;
       return (i, ok ? amount : null);
     }
   }

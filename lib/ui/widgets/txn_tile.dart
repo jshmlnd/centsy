@@ -2,13 +2,15 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
+import '../../domain/currency.dart';
 import '../../domain/money.dart';
 import '../../theme.dart';
 import 'category_icon.dart';
+import 'currency_scope.dart';
 
-String signedAmount(Txn t) => t.type == TxnType.income
-    ? '+\u2009${formatPeso(t.amountCentavos)}'
-    : formatPeso(-t.amountCentavos);
+String signedAmount(Txn t, Currency c) => t.type == TxnType.income
+    ? '+\u2009${formatMoney(t.amountCentavos, c)}'
+    : formatMoney(-t.amountCentavos, c);
 
 class TxnTile extends StatelessWidget {
   const TxnTile({
@@ -40,7 +42,7 @@ class TxnTile extends StatelessWidget {
         style: const TextStyle(fontSize: 12.5, color: kInkSoft),
       ),
       trailing: Text(
-        signedAmount(txn),
+        signedAmount(txn, context.currency),
         style: figures(
           16.5,
           weight: 700,

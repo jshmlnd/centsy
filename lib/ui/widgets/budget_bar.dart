@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/insights.dart';
-import '../../domain/money.dart';
 import '../../theme.dart';
 import 'motion.dart';
+import 'currency_scope.dart';
 
 /// Spent of budget as a microprint rule: fine ticks that fill in the state's
 /// colour. Hidden when there is no budget.
@@ -27,8 +27,11 @@ class BudgetBar extends StatelessWidget {
     final level = budgetLevel(spent, budget);
     if (level == BudgetLevel.none) return const SizedBox.shrink();
     final (fill, note) = switch (level) {
-      BudgetLevel.over => (kRed, '${formatPeso(spent - budget!)} over'),
-      BudgetLevel.warning => (kWarnText, '${formatPeso(budget! - spent)} left'),
+      BudgetLevel.over => (kRed, '${context.money(spent - budget!)} over'),
+      BudgetLevel.warning => (
+        kWarnText,
+        '${context.money(budget! - spent)} left',
+      ),
       _ => (onDark ? kPaper : kInk, null),
     };
     final ink = onDark ? kPaper : kInk;
@@ -47,7 +50,7 @@ class BudgetBar extends StatelessWidget {
             children: [
               Text(label, style: TextStyle(color: soft, fontSize: 13)),
               Text(
-                '${formatPeso(spent)} of ${formatPeso(budget!)}',
+                '${context.money(spent)} of ${context.money(budget!)}',
                 style: TextStyle(
                   color: ink,
                   fontSize: 13,

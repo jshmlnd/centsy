@@ -3,23 +3,23 @@ import 'package:expense_tracker/domain/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('formatPeso', () {
+  group('formatMoney in pesos', () {
     test('formats with thousands separator and peso sign', () {
-      expect(formatPeso(123456), '₱1,234.56');
-      expect(formatPeso(0), '₱0.00');
-      expect(formatPeso(5), '₱0.05');
+      expect(formatMoney(123456, Currency.php), '₱1,234.56');
+      expect(formatMoney(0, Currency.php), '₱0.00');
+      expect(formatMoney(5, Currency.php), '₱0.05');
     });
     test('puts the minus sign before the peso sign', () {
-      expect(formatPeso(-1903), '−\u2009₱19.03');
+      expect(formatMoney(-1903, Currency.php), '−\u2009₱19.03');
     });
   });
 
-  group('parsePeso', () {
+  group('parseMoney in pesos', () {
     test('accepts common inputs', () {
-      expect(parsePeso('1,234.5'), 123450);
-      expect(parsePeso('.50'), 50);
-      expect(parsePeso('₱ 19.03'), 1903);
-      expect(parsePeso('20'), 2000);
+      expect(parseMoney('1,234.5', Currency.php), 123450);
+      expect(parseMoney('.50', Currency.php), 50);
+      expect(parseMoney('₱ 19.03', Currency.php), 1903);
+      expect(parseMoney('20', Currency.php), 2000);
     });
     test('rejects invalid, zero, negative and over-max', () {
       for (final bad in [
@@ -32,11 +32,11 @@ void main() {
         '10000000',
         '.',
       ]) {
-        expect(parsePeso(bad), isNull, reason: bad);
+        expect(parseMoney(bad, Currency.php), isNull, reason: bad);
       }
     });
     test('accepts the maximum', () {
-      expect(parsePeso('9,999,999.99'), kMaxCentavos);
+      expect(parseMoney('9,999,999.99', Currency.php), kMaxMinor);
     });
   });
 
@@ -74,7 +74,10 @@ void main() {
       expect(rescaleMinor(123456, from: Currency.php, to: Currency.jpy), 1235);
       expect(rescaleMinor(123449, from: Currency.php, to: Currency.jpy), 1234);
       expect(rescaleMinor(1235, from: Currency.jpy, to: Currency.php), 123500);
-      expect(rescaleMinor(123456, from: Currency.php, to: Currency.usd), 123456);
+      expect(
+        rescaleMinor(123456, from: Currency.php, to: Currency.usd),
+        123456,
+      );
       expect(
         rescaleMinor(999999999, from: Currency.jpy, to: Currency.php),
         kMaxMinor,

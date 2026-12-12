@@ -15,8 +15,7 @@ import '../../scan/receipt_parser.dart';
 import '../../scan/receipt_store.dart';
 import '../../theme.dart';
 import '../widgets/category_picker.dart';
-
-const kAmountError = 'Enter an amount between ₱0.01 and ₱9,999,999.99';
+import '../widgets/currency_scope.dart';
 
 class EditTxnScreen extends ConsumerStatefulWidget {
   const EditTxnScreen({
@@ -44,7 +43,7 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
   late final _amount = TextEditingController(
     text: switch (widget.existing?.amountCentavos ??
         widget.prefill?.totalCentavos) {
-      final c? => (c / 100).toStringAsFixed(2),
+      final c? => inputFromMinor(c, CurrencyScope.read(context)),
       null => '',
     },
   );
@@ -58,7 +57,7 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
       widget.existing?.occurredAt ?? widget.prefill?.date ?? DateTime.now();
   bool _saving = false;
 
-  int? get _parsed => parsePeso(_amount.text);
+  int? get _parsed => parseMoney(_amount.text, context.currency);
   bool get _canSave => !_saving && _parsed != null && _categoryId != null;
 
   @override
@@ -235,13 +234,15 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
             key: const Key('amount'),
             controller: _amount,
             autofocus: widget.existing == null,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: context.currency.decimals > 0,
+            ),
             style: figures(36, color: kInk),
             decoration: InputDecoration(
-              prefixText: '₱ ',
+              prefixText: '${context.currency.symbol} ',
               prefixStyle: figures(36, color: kInkSoft),
-              hintText: '0.00',
-              errorText: showError ? kAmountError : null,
+              hintText: context.currency.decimals > 0 ? '0.00' : '0',
+              errorText: showError ? moneyError(context.currency) : null,
             ),
             onChanged: (_) => setState(() {}),
           ),

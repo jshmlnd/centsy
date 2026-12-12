@@ -10,6 +10,7 @@ import '../../theme.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/guilloche.dart';
 import '../widgets/motion.dart';
+import '../widgets/currency_scope.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
@@ -131,7 +132,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: RollingFigure(
-                              formatPeso(s.totalSpent),
+                              context.money(s.totalSpent),
                               style: figures(40),
                             ),
                           ),
@@ -229,8 +230,8 @@ class _CategoryRow extends StatelessWidget {
                   ),
                 Text(
                   spend.limit == null
-                      ? formatPeso(spend.spent)
-                      : '${formatPeso(spend.spent)} of ${formatPeso(spend.limit!)}',
+                      ? context.money(spend.spent)
+                      : '${context.money(spend.spent)} of ${context.money(spend.limit!)}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],

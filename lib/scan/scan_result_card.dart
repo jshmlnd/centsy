@@ -2,11 +2,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db.dart';
-import '../domain/money.dart';
 import '../theme.dart';
 import '../ui/widgets/guilloche.dart';
 import '../ui/widgets/category_icon.dart';
 import 'receipt_parser.dart';
+import '../ui/widgets/currency_scope.dart';
 
 /// The editable result of a scan. Every field can be tapped to change it.
 class ScanResultCard extends StatelessWidget {
@@ -130,7 +130,7 @@ class ScanResultCard extends StatelessWidget {
           _Field(
             key: const Key('field_total'),
             label: 'Total',
-            value: total == null ? null : formatPeso(total!),
+            value: total == null ? null : context.money(total!),
             bold: true,
             onTap: onEditTotal,
           ),

@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../domain/money.dart';
 import '../../platform/notifications.dart';
 import '../widgets/category_icon.dart';
+import '../widgets/currency_scope.dart';
 
 class BudgetsScreen extends ConsumerStatefulWidget {
   const BudgetsScreen({super.key});
@@ -31,9 +32,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   }
 
   Future<void> _load() async {
+    final currency = CurrencyScope.read(context);
     final db = ref.read(dbProvider);
     final cats = await db.watchCategories(type: TxnType.expense).first;
-    String text(int? c) => c == null ? '' : (c / 100).toStringAsFixed(2);
+    String text(int? c) => c == null ? '' : inputFromMinor(c, currency);
     _fields[null] = TextEditingController(
       text: text(await db.effectiveBudget(_month)),
     );
@@ -62,16 +64,19 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   }
 
   bool _invalid(TextEditingController c) =>
-      c.text.trim().isNotEmpty && parsePeso(c.text) == null;
+      c.text.trim().isNotEmpty && parseMoney(c.text, context.currency) == null;
   bool get _canSave => _loaded && !_saving && !_fields.values.any(_invalid);
 
   Future<void> _save() async {
     setState(() => _saving = true);
+    final currency = context.currency;
     final db = ref.read(dbProvider);
     final scope = _thisMonthOnly ? _month : 'default';
     var anySet = false;
     for (final MapEntry(key: cat, value: c) in _fields.entries) {
-      final amount = c.text.trim().isEmpty ? null : parsePeso(c.text);
+      final amount = c.text.trim().isEmpty
+          ? null
+          : parseMoney(c.text, currency);
       anySet |= amount != null;
       await db.setBudget(month: scope, categoryId: cat, amountCentavos: amount);
       // An every-month budget replaces any one-off override for this month.
@@ -101,9 +106,11 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
           key: Key('budget_${key ?? 'all'}'),
           controller: c,
           textAlign: TextAlign.end,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: context.currency.decimals > 0,
+          ),
           decoration: InputDecoration(
-            prefixText: '₱ ',
+            prefixText: '${context.currency.symbol} ',
             hintText: 'No limit',
             errorText: _invalid(c) ? 'Invalid' : null,
           ),

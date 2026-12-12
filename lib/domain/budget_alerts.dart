@@ -1,5 +1,6 @@
 import '../data/db.dart';
 import '../platform/notifications.dart';
+import 'currency.dart';
 import 'money.dart';
 
 /// The subset of [80, 100] crossed going from [before] to [after]. 100 means strictly over.
@@ -56,18 +57,18 @@ Future<void> checkBudgetAlerts(
     // One id per budget per month, so the overall and category alerts never overwrite each other.
     final id = _stableId('$month:${cat ?? 'all'}');
     if (fresh.last == 100) {
-      final over = formatPeso(after - budget);
+      final over = _peso(after - budget);
       await notify.show(
         'Over budget',
         name == null
-            ? "You're $over over your ${formatPeso(budget)} monthly budget."
-            : '$name is $over over its ${formatPeso(budget)} limit.',
+            ? "You're $over over your ${_peso(budget)} monthly budget."
+            : '$name is $over over its ${_peso(budget)} limit.',
         id: id,
       );
     } else {
       await notify.show(
         'Budget at 80%',
-        "You've used ${formatPeso(after)} of your ${formatPeso(budget)} ${name ?? 'monthly'} budget.",
+        "You've used ${_peso(after)} of your ${_peso(budget)} ${name ?? 'monthly'} budget.",
         id: id,
       );
     }
@@ -82,3 +83,6 @@ int _stableId(String key) {
   }
   return h;
 }
+
+// Replaced by the person's currency in the next task.
+String _peso(int minor) => formatMoney(minor, Currency.php);

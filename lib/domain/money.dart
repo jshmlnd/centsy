@@ -56,13 +56,12 @@ int rescaleMinor(int minor, {required Currency from, required Currency to}) {
   return v > kMaxMinor ? kMaxMinor : v;
 }
 
+/// What to put in an amount field for a stored amount (no symbol, no commas).
+String inputFromMinor(int minor, Currency c) =>
+    c.decimals == 0 ? '$minor' : (minor / 100).toStringAsFixed(2);
+
 String moneyError(Currency c) =>
     'Enter an amount between ${formatMoney(1, c)} and ${formatMoney(kMaxMinor, c)}';
-
-// Pesos only; removed once every caller passes a currency.
-const int kMaxCentavos = kMaxMinor;
-String formatPeso(int centavos) => formatMoney(centavos, Currency.php);
-int? parsePeso(String input) => parseMoney(input, Currency.php);
 
 String monthKey(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}';

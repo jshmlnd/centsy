@@ -11,6 +11,7 @@ import '../../domain/money.dart';
 import '../edit_txn/edit_txn_screen.dart';
 import '../widgets/motion.dart';
 import '../widgets/txn_tile.dart';
+import '../widgets/currency_scope.dart';
 
 String dayLabel(DateTime d, DateTime now) {
   final day = DateTime(d.year, d.month, d.day);
@@ -201,7 +202,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                               ),
                               const Spacer(),
                               Text(
-                                formatPeso(
+                                context.money(
                                   list.fold(
                                     0,
                                     (a, t) =>
