@@ -5,8 +5,10 @@ const int kMaxCentavos = 999999999;
 
 final _fmt = NumberFormat('#,##0.00', 'en_US');
 
+/// Negative amounts get a true minus and a thin space: a hyphen runs into the
+/// peso sign's bars.
 String formatPeso(int centavos) {
-  final sign = centavos < 0 ? '−' : '';
+  final sign = centavos < 0 ? '\u2212\u2009' : '';
   return '$sign₱${_fmt.format(centavos.abs() / 100)}';
 }
 

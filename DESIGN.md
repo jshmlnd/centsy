@@ -311,7 +311,16 @@ Insights' month split: a 36dp band, 1.2dp ink border, 4dp radius, one segment pe
 The receipt scan flow inverts the shell: a full ink ground with paper text, paper-muted (78% paper) for secondary text, paper-faint (30% paper) strokes on translucent paper controls, and the receipt preview on paper at 4dp. The result rises as a paper bottom sheet with 28dp top corners, carrying an ink-ruled hatched receipt chip and the total in figures.
 
 ### Motion
-One constant for state changes: 400ms, ease-out cubic (budget tick fill, category-limit bars on Insights). Named exceptions are signature moments with their own timing: the guilloche draw-in (1100ms) and the scan stage's reading line and line-by-line reveal (1400ms loop, 600ms). Only the guilloche currently honours the system remove-animations setting.
+One constant for state changes: 400ms, ease-out cubic (`kMotion`, `kMotionCurve`): budget tick fill and ink colour, category-limit bars, list arrivals, the scan result card, the Insights print reveal. Every primitive lives in `lib/ui/widgets/motion.dart`, and every one honours Android's Remove animations (`motionOff`): amounts change instantly, month steps crossfade without sliding, entrances appear in place.
+
+Named signature exceptions:
+- **Numbering-press roll** (focal): when the balance or a month total changes, only the changed digits roll up, the rightmost first and each column to its left ~45ms later; 700ms budget, settles to a plain Text. A change in digit count crossfades (250ms).
+- **Guilloche draw-in**: 1100ms, once when Home opens.
+- **Fade-through**: tab switches 260ms (from 96% scale); month steps slide 8% in the direction of travel, 300ms in / 200ms out, the old month cleared before the new one shows.
+- **Stamp**: "Added to your expenses" presses in from 125% over 320ms, ease-out quart.
+- **Scan**: reading line 1400ms loop (held still with animations removed), line reveal 600ms, stage crossfade 250ms.
+
+Hidden tabs don't tick (`TickerMode`), and Home under a pushed route is muted, so entrances and rolls play when the person can see them.
 
 ## Do's and Don'ts
 

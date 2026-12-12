@@ -6,10 +6,9 @@ import '../../domain/money.dart';
 import '../../theme.dart';
 import 'category_icon.dart';
 
-// A true minus and a thin space: a hyphen runs into the peso sign's bars.
 String signedAmount(Txn t) => t.type == TxnType.income
     ? '+\u2009${formatPeso(t.amountCentavos)}'
-    : '\u2212\u2009${formatPeso(t.amountCentavos)}';
+    : formatPeso(-t.amountCentavos);
 
 class TxnTile extends StatelessWidget {
   const TxnTile({

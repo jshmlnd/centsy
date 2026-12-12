@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../data/db.dart';
 import '../data/providers.dart';
 import '../ui/widgets/budget_bar.dart';
+import '../ui/widgets/motion.dart';
 import '../ui/widgets/txn_tile.dart';
 
 /// Shown after a scan is saved. Tapping anywhere closes the scanner.
@@ -26,22 +27,24 @@ class AddedConfirmation extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.check_circle, color: kGreen),
-                  SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Added to your expenses',
-                      style: TextStyle(
-                        color: kPaper,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+              const StampIn(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle, color: kGreen),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Added to your expenses',
+                        style: TextStyle(
+                          color: kPaper,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               Card(

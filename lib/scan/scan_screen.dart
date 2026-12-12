@@ -12,6 +12,7 @@ import '../domain/budget_alerts.dart';
 import '../domain/money.dart';
 import '../platform/notifications.dart';
 import '../theme.dart';
+import '../ui/widgets/motion.dart';
 import '../ui/edit_txn/edit_txn_screen.dart';
 import '../ui/widgets/category_picker.dart';
 import '../ui/widgets/text_dialog.dart';
@@ -104,7 +105,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       _status = 'Reading text…';
       _revealing = false;
     });
-    _scanLine.repeat(reverse: true);
+    // With animations removed the reading line holds still mid-frame.
+    motionOff(context)
+        ? _scanLine.value = 0.5
+        : _scanLine.repeat(reverse: true);
     if (lines == null) {
       try {
         lines = await ref.read(textReaderProvider).read(photo!);
@@ -310,7 +314,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         : _revealing
         ? TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: _lines.length.toDouble()),
-            duration: _revealTime,
+            duration: motionOff(context) ? Duration.zero : _revealTime,
             builder: (_, v, _) =>
                 ReceiptView(lines: _lines, highlighted: v.round()),
           )
@@ -335,12 +339,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             foregroundColor: kPaper,
             title: const Text('Scan receipt'),
           ),
-          body: switch (_stage) {
-            _Stage.start => _start(),
-            _Stage.reading => _reading(),
-            _Stage.result => _result(cats),
-            _Stage.added => AddedConfirmation(txn: _saved!),
-          },
+          body: AnimatedSwitcher(
+            duration: motionOff(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
+            child: KeyedSubtree(
+              key: ValueKey(_stage),
+              child: switch (_stage) {
+                _Stage.start => _start(),
+                _Stage.reading => _reading(),
+                _Stage.result => _result(cats),
+                _Stage.added => AddedConfirmation(txn: _saved!),
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -440,18 +452,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                         animation: _scanLine,
                         builder: (_, _) => Align(
                           alignment: Alignment(0, _scanLine.value * 2 - 1),
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: kBlue,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kBlue.withValues(alpha: 0.6),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: Container(height: 3, color: kBlue),
                         ),
                       ),
                     ),
@@ -478,8 +479,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         ),
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 1, end: 0),
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
+          duration: motionOff(context) ? Duration.zero : kMotion,
+          curve: kMotionCurve,
           builder: (_, v, child) =>
               FractionalTranslation(translation: Offset(0, v), child: child),
           child: ScanResultCard(

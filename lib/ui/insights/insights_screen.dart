@@ -9,6 +9,7 @@ import '../../domain/money.dart';
 import '../../theme.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/guilloche.dart';
+import '../widgets/motion.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
@@ -42,7 +43,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     });
   }
 
+  int _dir = 0;
+
   void _shift(int months) => setState(() {
+    _dir = months.sign;
     _month = DateTime(_month.year, _month.month + months);
     _stream = _query();
   });
@@ -53,6 +57,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     ref.listen(currentMonthProvider, (prev, next) {
       if (_month == prev) {
         setState(() {
+          _dir = 1;
           _month = next;
           _stream = _query();
         });
@@ -69,78 +74,105 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
-      body: StreamBuilder<MonthSummary>(
-        stream: _stream,
-        builder: (context, snap) {
-          final s = snap.data;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    tooltip: 'Previous month',
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: () => _shift(-1),
-                  ),
-                  Text(
-                    DateFormat('MMMM yyyy').format(_month),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  IconButton(
-                    tooltip: 'Next month',
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: () => _shift(1),
-                  ),
-                ],
-              ),
-              if (s == null)
-                const SizedBox.shrink()
-              else if (s.totalSpent == 0)
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    'Nothing spent in ${DateFormat('MMMM').format(_month)} yet.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: kInkSoft),
-                  ),
-                )
-              else ...[
-                const Center(
-                  child: Text('Spent', style: TextStyle(color: kInkSoft)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Previous month',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: () => _shift(-1),
                 ),
-                Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(formatPeso(s.totalSpent), style: figures(40)),
-                  ),
+                Text(
+                  DateFormat('MMMM yyyy').format(_month),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                if (s.changePct != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      'vs $prevName: ${s.changePct! >= 0 ? '+' : '−'}${s.changePct!.abs().round()}%'
-                      '${s.biggestJumpCategoryId == null ? '' : ' · biggest jump: ${cats[s.biggestJumpCategoryId]?.name ?? 'Other'}'}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: kInkSoft),
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                const SizedBox(height: 20),
-                _SpendBand(
-                  parts: [
-                    for (final c in s.byCategory)
-                      (c.spent, Color(cats[c.categoryId]?.colorValue ?? 0xFF5B6474)),
-                  ],
+                IconButton(
+                  tooltip: 'Next month',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: () => _shift(1),
                 ),
-                const SizedBox(height: 16),
-                for (final c in s.byCategory)
-                  _CategoryRow(spend: c, category: cats[c.categoryId]),
               ],
-            ],
-          );
-        },
+            ),
+          ),
+          Expanded(
+            child: ShiftSwitcher(
+              direction: _dir,
+              child: StreamBuilder<MonthSummary>(
+                key: ValueKey(_month),
+                stream: _stream,
+                builder: (context, snap) {
+                  final s = snap.data;
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                    children: [
+                      if (s == null)
+                        const SizedBox.shrink()
+                      else if (s.totalSpent == 0)
+                        Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Text(
+                            'Nothing spent in ${DateFormat('MMMM').format(_month)} yet.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: kInkSoft),
+                          ),
+                        )
+                      else ...[
+                        const Center(
+                          child: Text(
+                            'Spent',
+                            style: TextStyle(color: kInkSoft),
+                          ),
+                        ),
+                        Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: RollingFigure(
+                              formatPeso(s.totalSpent),
+                              style: figures(40),
+                            ),
+                          ),
+                        ),
+                        if (s.changePct != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'vs $prevName: ${s.changePct! >= 0 ? '+' : '−'}${s.changePct!.abs().round()}%'
+                              '${s.biggestJumpCategoryId == null ? '' : ' · biggest jump: ${cats[s.biggestJumpCategoryId]?.name ?? 'Other'}'}',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: kInkSoft),
+                            ),
+                          ),
+                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
+                        PrintReveal(
+                          child: _SpendBand(
+                            parts: [
+                              for (final c in s.byCategory)
+                                (
+                                  c.spent,
+                                  Color(
+                                    cats[c.categoryId]?.colorValue ??
+                                        0xFF5B6474,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        for (final c in s.byCategory)
+                          _CategoryRow(spend: c, category: cats[c.categoryId]),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -187,7 +219,10 @@ class _CategoryRow extends StatelessWidget {
                         SizedBox(width: 3),
                         Text(
                           'Over',
-                          style: TextStyle(color: kRed, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: kRed,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -204,7 +239,7 @@ class _CategoryRow extends StatelessWidget {
               const SizedBox(height: 8),
               TweenAnimationBuilder<double>(
                 tween: Tween(end: (spend.spent / spend.limit!).clamp(0.0, 1.0)),
-                duration: kMotion,
+                duration: motionOff(context) ? Duration.zero : kMotion,
                 curve: kMotionCurve,
                 builder: (_, v, _) => LinearProgressIndicator(
                   value: v,
@@ -245,7 +280,12 @@ class _SpendBand extends StatelessWidget {
                 flex: (amount ~/ 100).clamp(1, 1 << 30),
                 child: Container(
                   color: color.withValues(alpha: 0.85),
-                  child: CustomPaint(painter: HatchPainter(kPaper.withValues(alpha: 0.35), gap: 5)),
+                  child: CustomPaint(
+                    painter: HatchPainter(
+                      kPaper.withValues(alpha: 0.35),
+                      gap: 5,
+                    ),
+                  ),
                 ),
               ),
           ],

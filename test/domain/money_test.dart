@@ -9,7 +9,7 @@ void main() {
       expect(formatPeso(5), '₱0.05');
     });
     test('puts the minus sign before the peso sign', () {
-      expect(formatPeso(-1903), '−₱19.03');
+      expect(formatPeso(-1903), '−\u2009₱19.03');
     });
   });
 

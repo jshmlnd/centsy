@@ -9,6 +9,7 @@ import '../../domain/money.dart';
 import '../../theme.dart';
 import '../widgets/budget_bar.dart';
 import '../widgets/guilloche.dart';
+import '../widgets/motion.dart';
 import '../widgets/txn_tile.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -58,7 +59,9 @@ class HomeScreen extends ConsumerWidget {
                 change: change,
                 up: up,
                 name: name,
-                month: DateFormat('MMM yyyy').format(ref.watch(currentMonthProvider)).toUpperCase(),
+                month: DateFormat('MMM yyyy')
+                    .format(ref.watch(currentMonthProvider))
+                    .toUpperCase(),
               ),
             ),
             Padding(
@@ -98,10 +101,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 8, 4),
               child: Row(
                 children: [
-                  Text(
-                    'Recent',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  Text('Recent', style: Theme.of(context).textTheme.titleLarge),
                   const Spacer(),
                   TextButton(
                     onPressed: onViewAll,
@@ -120,7 +120,11 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             for (final t in recent)
-              TxnTile(txn: t, category: cats[t.categoryId]),
+              Arrival(
+                key: ValueKey(t.id),
+                fresh: isFresh(t),
+                child: TxnTile(txn: t, category: cats[t.categoryId]),
+              ),
             const SizedBox(height: 96),
           ],
         ),
@@ -164,7 +168,10 @@ class _BalanceNote extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  border: Border.all(color: kInk.withValues(alpha: 0.55), width: 0.6),
+                  border: Border.all(
+                    color: kInk.withValues(alpha: 0.55),
+                    width: 0.6,
+                  ),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -178,13 +185,17 @@ class _BalanceNote extends StatelessWidget {
                   const SizedBox(height: 14),
                   const Text(
                     'Balance',
-                    style: TextStyle(color: kInkSoft, fontSize: 13, letterSpacing: 0.4),
+                    style: TextStyle(
+                      color: kInkSoft,
+                      fontSize: 13,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
+                    child: RollingFigure(
                       formatPeso(balance),
                       style: figures(46, color: kInk),
                     ),
@@ -229,12 +240,18 @@ class _BalanceNote extends StatelessWidget {
                       ),
                       // An opaque backing so the rosette doesn't eat the thin serifs.
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         color: kNoteGround,
                         child: Text(
                           month,
-                          style: figures(14, weight: 700, color: kRed)
-                              .copyWith(letterSpacing: 1.4),
+                          style: figures(
+                            14,
+                            weight: 700,
+                            color: kRed,
+                          ).copyWith(letterSpacing: 1.4),
                         ),
                       ),
                     ],
@@ -296,7 +313,9 @@ class _ActionButton extends StatelessWidget {
         ),
         child: Icon(icon, size: 22),
       );
-      return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+      return tooltip == null
+          ? button
+          : Tooltip(message: tooltip!, child: button);
     }
     return OutlinedButton.icon(
       onPressed: onTap,

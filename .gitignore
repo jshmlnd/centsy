@@ -49,3 +49,4 @@ app.*.map.json
 
 # Impeccable review screenshots (local evidence)
 /.impeccable/shots/
+/.impeccable/review/motion/
