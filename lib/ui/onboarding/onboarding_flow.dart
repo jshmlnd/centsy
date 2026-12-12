@@ -110,14 +110,24 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
   @override
   Widget build(BuildContext context) {
     final s = _step;
-    return Scaffold(
-      backgroundColor: kPaper,
-      body: s == null
-          ? null
-          : ShiftSwitcher(
-              direction: _dir,
-              child: KeyedSubtree(key: Key('step_${s.name}'), child: _build(s)),
-            ),
+    // Android back steps back through onboarding; on Welcome it leaves.
+    return PopScope(
+      canPop: s == null || s == OnboardingStep.welcome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && s != null) _back(s);
+      },
+      child: Scaffold(
+        backgroundColor: kPaper,
+        body: s == null
+            ? null
+            : ShiftSwitcher(
+                direction: _dir,
+                child: KeyedSubtree(
+                  key: Key('step_${s.name}'),
+                  child: _build(s),
+                ),
+              ),
+      ),
     );
   }
 }

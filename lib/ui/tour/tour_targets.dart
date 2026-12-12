@@ -8,6 +8,9 @@ class TourTargets {
   final money = GlobalKey(debugLabel: 'tour money');
   final budget = GlobalKey(debugLabel: 'tour budget');
   final insights = GlobalKey(debugLabel: 'tour insights');
+
+  /// Home's list, so a replayed tour can start from the top.
+  final homeScroll = ScrollController();
 }
 
 final tourTargetsProvider = Provider<TourTargets>((ref) => TourTargets());

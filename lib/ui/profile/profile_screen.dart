@@ -89,7 +89,11 @@ class ProfileScreen extends ConsumerWidget {
                     onBack: () => Navigator.of(route).pop(),
                     onDone: ([save]) async {
                       await save?.call();
-                      if (route.mounted) Navigator.of(route).pop();
+                      // A second Save tap mustn't pop Profile too.
+                      if (route.mounted &&
+                          (ModalRoute.of(route)?.isCurrent ?? false)) {
+                        Navigator.of(route).pop();
+                      }
                     },
                   ),
                 ),

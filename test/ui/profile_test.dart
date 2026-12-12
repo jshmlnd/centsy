@@ -74,4 +74,20 @@ void main() {
     );
     expect(replayed, isTrue);
   });
+
+  testWidgets('double-tapping Save closes only the wallet screen', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await pumpWithDb(tester, db, const ProfileScreen());
+    await tester.tap(find.byKey(const Key('wallet')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('kind_cash')));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'), warnIfMissed: false);
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Profile'), findsOneWidget);
+  });
 }

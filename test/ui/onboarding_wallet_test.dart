@@ -137,4 +137,22 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets("a brand from another currency isn't saved", (t) async {
+    final db = memoryDb();
+    await t.runAsync(() async {
+      await db.setSetting('onboardingStep', 'wallet');
+      await db.setSetting('currency', 'USD');
+      await db.setSetting('walletKind', 'digital');
+      await db.setSetting('walletBrand', 'gcash');
+      await db.setSetting('walletName', 'GCash');
+    });
+    await pumpWithDb(t, db, const AppGate());
+    expect(
+      t
+          .widget<FilledButton>(find.byKey(const Key('onboarding_primary')))
+          .onPressed,
+      isNull,
+    );
+  });
 }

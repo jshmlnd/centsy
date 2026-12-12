@@ -68,7 +68,19 @@ class _SpotlightTourState extends State<SpotlightTour> {
     final last = _i == _stops.length - 1;
     final stop = _stops[_i];
     final size = MediaQuery.sizeOf(context);
-    final below = hole.center.dy < size.height / 2;
+    final pad = MediaQuery.paddingOf(context);
+    final above = hole.top - pad.top - 12;
+    final under = size.height - pad.bottom - hole.bottom - 12;
+    // The card goes on the roomier side and never past the screen; when
+    // neither side has room it sits at the bottom, over the dimmed area.
+    final roomy = above > 160 || under > 160;
+    final below = under >= above;
+    final top = !roomy
+        ? pad.top + 12
+        : (below ? hole.bottom + 12 : pad.top + 12);
+    final bottom = !roomy
+        ? pad.bottom + 12
+        : (below ? pad.bottom + 12 : size.height - hole.top + 12);
     return Stack(
       children: [
         Positioned.fill(
@@ -86,9 +98,12 @@ class _SpotlightTourState extends State<SpotlightTour> {
         Positioned(
           left: 16,
           right: 16,
-          top: below ? hole.bottom + 16 : null,
-          bottom: below ? null : size.height - hole.top + 16,
-          child: Center(
+          top: top,
+          bottom: bottom,
+          child: Align(
+            alignment: roomy && below
+                ? Alignment.topCenter
+                : Alignment.bottomCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
               child: Semantics(
@@ -103,13 +118,17 @@ class _SpotlightTourState extends State<SpotlightTour> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ExcludeSemantics(
-                          child: Text(
-                            stop.text,
-                            style: const TextStyle(
-                              color: kInk,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: ExcludeSemantics(
+                              child: Text(
+                                stop.text,
+                                style: const TextStyle(
+                                  color: kInk,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ),

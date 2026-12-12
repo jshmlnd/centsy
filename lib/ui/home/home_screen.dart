@@ -54,6 +54,7 @@ class HomeScreen extends ConsumerWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: ListView(
+          controller: tour.homeScroll,
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 12),
           children: [
             Padding(

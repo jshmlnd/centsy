@@ -96,12 +96,18 @@ class StepScaffold extends StatelessWidget {
             ),
             ?secondary,
             const SizedBox(height: 8),
-            SizedBox(
-              height: 52,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
               child: FilledButton(
                 key: const Key('onboarding_primary'),
                 onPressed: onPrimary,
-                child: Text(primaryLabel),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                ),
+                child: Text(primaryLabel, textAlign: TextAlign.center),
               ),
             ),
             const SizedBox(height: 16),

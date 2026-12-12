@@ -82,7 +82,15 @@ class _ShellState extends ConsumerState<Shell>
               ),
               const ActivityScreen(),
               const InsightsScreen(),
-              ProfileScreen(onReplayTour: () => _go(0)),
+              ProfileScreen(
+                onReplayTour: () {
+                  // Home's list is lazy: scrolled down, the card and rule
+                  // aren't built, so the tour would skip them.
+                  final home = targets.homeScroll;
+                  if (home.hasClients) home.jumpTo(0);
+                  _go(0);
+                },
+              ),
             ].indexed)
               TickerMode(enabled: _tab == i, child: tab),
           ],
@@ -131,10 +139,13 @@ class _ShellState extends ConsumerState<Shell>
         app,
         if (showTour)
           Positioned.fill(
-            child: SpotlightTour(
-              stops: homeTourStops(targets),
-              onFinish: () =>
-                  ref.read(dbProvider).setSetting('tourDone', 'yes'),
+            // TalkBack stays on the tour; Home behind it is unreachable.
+            child: BlockSemantics(
+              child: SpotlightTour(
+                stops: homeTourStops(targets),
+                onFinish: () =>
+                    ref.read(dbProvider).setSetting('tourDone', 'yes'),
+              ),
             ),
           ),
       ],

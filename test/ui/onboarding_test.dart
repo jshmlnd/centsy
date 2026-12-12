@@ -106,4 +106,35 @@ void main() {
     await pumpWithDb(t, db, const AppGate());
     expect(find.byType(Shell), findsOneWidget);
   });
+
+  testWidgets('Android back goes to the previous step', (t) async {
+    final db = memoryDb();
+    await t.runAsync(() => db.setSetting('onboardingStep', 'currency'));
+    await pumpWithDb(t, db, const AppGate());
+    await t.binding.handlePopRoute();
+    await go(t);
+    expect(find.text('What should we call you?'), findsOneWidget);
+  });
+
+  testWidgets('the primary button grows with large text', (t) async {
+    t.view.physicalSize = const Size(360, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final db = memoryDb();
+    await t.runAsync(() => db.setSetting('onboardingStep', 'alerts'));
+    await pumpWithDb(
+      t,
+      db,
+      const MediaQuery(
+        data: MediaQueryData(
+          size: Size(360, 640),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: AppGate(),
+      ),
+    );
+    final button = t.getSize(find.byKey(const Key('onboarding_primary')));
+    final label = t.getSize(find.text('Allow notifications'));
+    expect(button.height, greaterThanOrEqualTo(label.height + 16));
+  });
 }

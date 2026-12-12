@@ -73,7 +73,13 @@ class _WalletPickerState extends ConsumerState<WalletPicker> {
     return switch ((_kind, _brand)) {
       (WalletKind.cash, _) => ('', 'Cash'),
       (_, 'other') when other.isNotEmpty => ('other', other),
-      (_, final id?) when brandById(id) != null => (id, brandById(id)!.name),
+      (final k?, final id?) => switch (brandsFor(
+        _currency,
+        k,
+      ).where((b) => b.id == id).firstOrNull) {
+        final b? => (id, b.name),
+        null => null,
+      },
       _ => null,
     };
   }
