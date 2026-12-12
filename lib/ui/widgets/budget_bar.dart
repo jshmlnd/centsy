@@ -74,7 +74,11 @@ class BudgetBar extends StatelessWidget {
                     child: AnimatedSwitcher(
                       duration: d,
                       // Fade-through: the old note clears before the new one shows.
-                      switchInCurve: const Interval(0.5, 1, curve: kMotionCurve),
+                      switchInCurve: const Interval(
+                        0.5,
+                        1,
+                        curve: kMotionCurve,
+                      ),
                       switchOutCurve: const Interval(0.5, 1),
                       child: Text(
                         note,

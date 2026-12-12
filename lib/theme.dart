@@ -43,16 +43,20 @@ const kMotionCurve = Curves.easeOutCubic;
 const kFigureFamily = 'NotoSerifDisplay';
 
 /// Engraved figures: the display serif with lining, tabular numerals.
-TextStyle figures(double size, {double weight = 800, Color? color}) => TextStyle(
-  fontFamily: kFigureFamily,
-  fontSize: size,
-  fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
-  fontVariations: [FontVariation('wght', weight)],
-  fontFeatures: const [FontFeature.tabularFigures(), FontFeature.liningFigures()],
-  color: color,
-  height: 1.05,
-  letterSpacing: -0.2,
-);
+TextStyle figures(double size, {double weight = 800, Color? color}) =>
+    TextStyle(
+      fontFamily: kFigureFamily,
+      fontSize: size,
+      fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
+      fontVariations: [FontVariation('wght', weight)],
+      fontFeatures: const [
+        FontFeature.tabularFigures(),
+        FontFeature.liningFigures(),
+      ],
+      color: color,
+      height: 1.05,
+      letterSpacing: -0.2,
+    );
 
 TextStyle _display(double size, double weight) => TextStyle(
   fontFamily: kFigureFamily,
@@ -125,7 +129,9 @@ final ThemeData appTheme = () {
         (s) => TextStyle(
           fontSize: 12,
           color: kInk,
-          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w400,
         ),
       ),
     ),

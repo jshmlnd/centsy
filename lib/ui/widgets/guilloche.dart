@@ -73,14 +73,32 @@ class _GuillochePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (progress <= 0) return;
     final maxR = size.height * 0.95;
-    _family(canvas, Offset(size.width * 0.80, size.height * 0.52), maxR,
-        kBlue.withValues(alpha: 0.32), 9, 0.0);
-    _family(canvas, Offset(size.width * 0.70, size.height * 0.40), maxR * 0.85,
-        kGreen.withValues(alpha: 0.24), 7, math.pi / 7);
+    _family(
+      canvas,
+      Offset(size.width * 0.80, size.height * 0.52),
+      maxR,
+      kBlue.withValues(alpha: 0.32),
+      9,
+      0.0,
+    );
+    _family(
+      canvas,
+      Offset(size.width * 0.70, size.height * 0.40),
+      maxR * 0.85,
+      kGreen.withValues(alpha: 0.24),
+      7,
+      math.pi / 7,
+    );
   }
 
-  void _family(Canvas canvas, Offset c, double maxR, Color color, int lobes,
-      double phase) {
+  void _family(
+    Canvas canvas,
+    Offset c,
+    double maxR,
+    Color color,
+    int lobes,
+    double phase,
+  ) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

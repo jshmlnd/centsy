@@ -85,10 +85,7 @@ class ScanResultCard extends StatelessWidget {
                       unreadable
                           ? "We couldn't read this receipt. Fill in the details below."
                           : 'Check the details. Tap anything to fix it.',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: kInkSoft,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: kInkSoft),
                     ),
                   ],
                 ),
@@ -191,7 +188,9 @@ class _Field extends StatelessWidget {
                       style: bold && !missing
                           ? figures(20, weight: 700, color: kInk)
                           : TextStyle(
-                              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: bold
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               fontSize: bold ? 18 : 14,
                               color: missing ? kBlue : null,
                             ),

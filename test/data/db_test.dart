@@ -14,15 +14,18 @@ void main() {
     expect(all.where((c) => c.type == TxnType.income).length, 3);
   });
 
-  test('recolour moves seeded categories off the old palette, keeps custom ones', () async {
-    final cats = {for (final c in await db.watchCategories().first) c.id: c};
-    await db.saveCategory(cats['shopping']!.copyWith(colorValue: 0xFFEC4899));
-    await db.saveCategory(cats['food']!.copyWith(colorValue: 0xFF123456));
-    await db.recolourSeededCategories();
-    final after = {for (final c in await db.watchCategories().first) c.id: c};
-    expect(after['shopping']!.colorValue, 0xFF6C4AB6);
-    expect(after['food']!.colorValue, 0xFF123456);
-  });
+  test(
+    'recolour moves seeded categories off the old palette, keeps custom ones',
+    () async {
+      final cats = {for (final c in await db.watchCategories().first) c.id: c};
+      await db.saveCategory(cats['shopping']!.copyWith(colorValue: 0xFFEC4899));
+      await db.saveCategory(cats['food']!.copyWith(colorValue: 0xFF123456));
+      await db.recolourSeededCategories();
+      final after = {for (final c in await db.watchCategories().first) c.id: c};
+      expect(after['shopping']!.colorValue, 0xFF6C4AB6);
+      expect(after['food']!.colorValue, 0xFF123456);
+    },
+  );
 
   test('balance is income minus expenses and ignores deleted', () async {
     await db.saveTxn(

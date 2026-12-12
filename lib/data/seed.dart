@@ -20,9 +20,18 @@ const seedCategories = <(String, String, String, int, TxnType)>[
 
 /// Seed colours before the Salapi palette (schema 1), by category id.
 const legacySeedColours = <String, int>{
-  'food': 0xFFF97316, 'groceries': 0xFF22C55E, 'transport': 0xFF3B82F6,
-  'bills': 0xFFEAB308, 'load': 0xFF06B6D4, 'shopping': 0xFFEC4899,
-  'health': 0xFFEF4444, 'education': 0xFF8B5CF6, 'entertainment': 0xFFA855F7,
-  'personal_care': 0xFF14B8A6, 'other_expense': 0xFF64748B,
-  'salary': 0xFF16A34A, 'freelance': 0xFF0EA5E9, 'other_income': 0xFF64748B,
+  'food': 0xFFF97316,
+  'groceries': 0xFF22C55E,
+  'transport': 0xFF3B82F6,
+  'bills': 0xFFEAB308,
+  'load': 0xFF06B6D4,
+  'shopping': 0xFFEC4899,
+  'health': 0xFFEF4444,
+  'education': 0xFF8B5CF6,
+  'entertainment': 0xFFA855F7,
+  'personal_care': 0xFF14B8A6,
+  'other_expense': 0xFF64748B,
+  'salary': 0xFF16A34A,
+  'freelance': 0xFF0EA5E9,
+  'other_income': 0xFF64748B,
 };

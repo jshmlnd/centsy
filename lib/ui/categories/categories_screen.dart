@@ -109,10 +109,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             for (final c in archived)
               ListTile(
                 leading: CategoryIcon(c),
-                title: Text(
-                  c.name,
-                  style: const TextStyle(color: kInkSoft),
-                ),
+                title: Text(c.name, style: const TextStyle(color: kInkSoft)),
                 trailing: TextButton(
                   onPressed: () => ref
                       .read(dbProvider)

@@ -41,11 +41,7 @@ class WalletMark extends StatelessWidget {
                   child: Text(
                     b.monogram,
                     textScaler: TextScaler.noScaling,
-                    style: figures(
-                      size * 0.42,
-                      weight: 700,
-                      color: color,
-                    ),
+                    style: figures(size * 0.42, weight: 700, color: color),
                   ),
                 ),
               ),

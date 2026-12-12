@@ -124,12 +124,11 @@ class AppDatabase extends _$AppDatabase {
     for (final (id, _, _, color, _) in seedCategories) {
       final old = legacySeedColours[id];
       if (old == null) continue;
-      await (update(categories)
-            ..where((c) => c.id.equals(id) & c.colorValue.equals(old)))
-          .write(CategoriesCompanion(
-            colorValue: Value(color),
-            updatedAt: Value(now),
-          ));
+      await (update(
+        categories,
+      )..where((c) => c.id.equals(id) & c.colorValue.equals(old))).write(
+        CategoriesCompanion(colorValue: Value(color), updatedAt: Value(now)),
+      );
     }
   }
 

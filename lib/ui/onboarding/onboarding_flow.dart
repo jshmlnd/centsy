@@ -69,11 +69,12 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       }
       final to = OnboardingStep.values[from.index + 1];
       await db.setSetting('onboardingStep', to.name);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _step = to;
           _dir = 1;
         });
+      }
     } finally {
       _busy = false;
     }

@@ -31,7 +31,9 @@ void main() {
     expect(find.text('over your ₱10,000.00 budget'), findsOneWidget);
   });
 
-  testWidgets('without a budget the note shows spent this month', (tester) async {
+  testWidgets('without a budget the note shows spent this month', (
+    tester,
+  ) async {
     final db = memoryDb();
     await tester.runAsync(() => db.saveTxn(makeTxn(amount: 1903)));
     await pumpWithDb(tester, db, const HomeScreen());
