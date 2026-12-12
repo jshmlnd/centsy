@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
 import '../../data/providers.dart';
+import '../../theme.dart';
 import 'category_icon.dart';
 
 /// Chips of non-archived categories of [type].
@@ -37,6 +38,12 @@ class CategoryPicker extends ConsumerWidget {
             ),
             label: Text(c.name),
             selected: c.id == selectedId,
+            // The checkmark would be drawn over the category icon.
+            showCheckmark: false,
+            side: BorderSide(
+              color: c.id == selectedId ? kInk : kRule,
+              width: c.id == selectedId ? 1.5 : 1,
+            ),
             onSelected: (_) => onSelected(c.id),
           ),
       ],
