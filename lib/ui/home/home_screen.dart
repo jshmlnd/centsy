@@ -90,7 +90,7 @@ class HomeScreen extends ConsumerWidget {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.north_east,
-                      label: 'Deposit',
+                      label: 'Income',
                       onTap: onDeposit,
                     ),
                   ),
@@ -106,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.south_east,
-                      label: 'Withdraw',
+                      label: 'Expense',
                       onTap: onWithdraw,
                     ),
                   ),

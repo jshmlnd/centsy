@@ -114,7 +114,7 @@ class _ShellState extends ConsumerState<Shell>
           const NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
-            label: 'Activity',
+            label: 'History',
           ),
           // Only the unselected icon carries the tour key: the tour runs on
           // Home, and one GlobalKey can't sit on both.
