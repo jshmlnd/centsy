@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/providers.dart';
 import '../../domain/csv_export.dart';
+import '../../domain/currency.dart';
 import '../../domain/wallet_brands.dart';
 import '../../theme.dart';
 import '../budgets/budgets_screen.dart';
@@ -43,7 +44,9 @@ class ProfileScreen extends ConsumerWidget {
     final name =
         'expenses-${DateFormat('yyyy-MM-dd').format(DateTime.now())}.csv';
     final file = File('${(await getTemporaryDirectory()).path}/$name');
-    await file.writeAsString(buildCsv(txns, cats));
+    await file.writeAsString(
+      buildCsv(txns, cats, Currency.fromCode(await db.getSetting('currency'))),
+    );
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'text/csv')],

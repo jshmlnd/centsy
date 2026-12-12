@@ -47,6 +47,14 @@ void main() {
       );
     }
 
+    test('alert text uses the chosen currency', () async {
+      await db.setSetting('currency', 'USD');
+      await db.setBudget(month: month, amountCentavos: 10000);
+      await spend(8500);
+      expect(notify.shown.single.$2, contains('\$85.00 of your \$100.00'));
+      expect(notify.shown.single.$2, isNot(contains('₱')));
+    });
+
     test(
       'overall and category alerts from one save get different ids',
       () async {

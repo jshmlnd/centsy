@@ -28,6 +28,8 @@ Future<void> checkBudgetAlerts(
 }) async {
   if (addedCentavos <= 0) return;
   if (await db.getSetting('budgetAlerts') == 'off') return;
+  final currency = Currency.fromCode(await db.getSetting('currency'));
+  String money(int minor) => formatMoney(minor, currency);
   final expenses = (await db.txnsInMonth(month))
       .where((t) => t.type == TxnType.expense)
       .toList();
@@ -57,18 +59,18 @@ Future<void> checkBudgetAlerts(
     // One id per budget per month, so the overall and category alerts never overwrite each other.
     final id = _stableId('$month:${cat ?? 'all'}');
     if (fresh.last == 100) {
-      final over = _peso(after - budget);
+      final over = money(after - budget);
       await notify.show(
         'Over budget',
         name == null
-            ? "You're $over over your ${_peso(budget)} monthly budget."
-            : '$name is $over over its ${_peso(budget)} limit.',
+            ? "You're $over over your ${money(budget)} monthly budget."
+            : '$name is $over over its ${money(budget)} limit.',
         id: id,
       );
     } else {
       await notify.show(
         'Budget at 80%',
-        "You've used ${_peso(after)} of your ${_peso(budget)} ${name ?? 'monthly'} budget.",
+        "You've used ${money(after)} of your ${money(budget)} ${name ?? 'monthly'} budget.",
         id: id,
       );
     }
@@ -83,6 +85,3 @@ int _stableId(String key) {
   }
   return h;
 }
-
-// Replaced by the person's currency in the next task.
-String _peso(int minor) => formatMoney(minor, Currency.php);
