@@ -1,6 +1,13 @@
+import 'dart:convert';
+
 import 'package:expense_tracker/ui/home/home_screen.dart';
+import 'package:expense_tracker/data/providers.dart';
+import 'package:expense_tracker/data/update_checker.dart';
 import 'package:expense_tracker/ui/profile/profile_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ui_helpers.dart';
@@ -34,6 +41,56 @@ void main() {
     await tester.tap(find.byKey(const Key('budget_alerts')));
     await settle(tester);
     expect(await tester.runAsync(() => db.getSetting('budgetAlerts')), 'off');
+  });
+
+  testWidgets('Check for Updates offers a newer APK', (tester) async {
+    final db = memoryDb();
+    final checker = UpdateChecker(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'tag_name': 'v1.1.0',
+            'assets': [
+              {
+                'name': 'Centsy-1.1.0.apk',
+                'browser_download_url':
+                    'https://github.com/jshmlnd/centsy/releases/download/'
+                    'v1.1.0/Centsy-1.1.0.apk',
+              },
+            ],
+          }),
+          200,
+        ),
+      ),
+      currentVersion: () async => '1.0.0',
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      checker.close();
+      await db.close();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          updateCheckerProvider.overrideWithValue(checker),
+        ],
+        child: const MaterialApp(home: ProfileScreen()),
+      ),
+    );
+    await settle(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await tester.pump();
+    expect(find.byKey(const Key('check_for_updates')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('check_for_updates')));
+    await tester.pump();
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Centsy 1.1.0 is available.'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
   });
 
   testWidgets('wallet tile changes the wallet', (tester) async {

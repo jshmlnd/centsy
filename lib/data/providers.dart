@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/money.dart';
 import 'db.dart';
+import 'update_checker.dart';
 import '../domain/currency.dart';
 
 /// Overridden in tests to move time.
@@ -57,6 +58,12 @@ final dbProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.open();
   ref.onDispose(db.close);
   return db;
+});
+
+final updateCheckerProvider = Provider<UpdateChecker>((ref) {
+  final checker = UpdateChecker();
+  ref.onDispose(checker.close);
+  return checker;
 });
 
 final balanceProvider = StreamProvider<int>(

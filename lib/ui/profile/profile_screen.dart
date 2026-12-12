@@ -5,8 +5,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers.dart';
+import '../../data/update_checker.dart';
 import '../../domain/csv_export.dart';
 import '../../domain/currency.dart';
 import '../../domain/wallet_brands.dart';
@@ -167,10 +169,100 @@ class ProfileScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _open(context, const _PrivacyScreen()),
           ),
+          const _CheckForUpdatesTile(),
         ],
       ),
     );
   }
+}
+
+class _CheckForUpdatesTile extends ConsumerStatefulWidget {
+  const _CheckForUpdatesTile();
+
+  @override
+  ConsumerState<_CheckForUpdatesTile> createState() =>
+      _CheckForUpdatesTileState();
+}
+
+class _CheckForUpdatesTileState extends ConsumerState<_CheckForUpdatesTile> {
+  bool _checking = false;
+
+  Future<void> _checkForUpdates() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+
+    late final UpdateCheckResult result;
+    try {
+      result = await ref.read(updateCheckerProvider).check();
+    } on FormatException {
+      if (mounted) {
+        _showMessage('The latest release has an invalid or unavailable APK.');
+      }
+      return;
+    } on Exception {
+      if (mounted) {
+        _showMessage("Couldn't check for updates. Please try again.");
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+    if (!mounted) return;
+
+    if (!result.updateAvailable) {
+      _showMessage('Centsy is up to date (${result.currentVersion}).');
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Centsy ${result.latestVersion} is available.'),
+          duration: const Duration(seconds: 10),
+          action: SnackBarAction(
+            label: 'Download',
+            onPressed: () => _openDownload(result.apkUri),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openDownload(Uri uri) async {
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        _showMessage("Couldn't open the APK download.");
+      }
+    } on Exception {
+      if (mounted) _showMessage("Couldn't open the APK download.");
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: const Key('check_for_updates'),
+    leading: const Icon(Icons.system_update_alt),
+    title: const Text('Check for Updates'),
+    subtitle: Text(
+      _checking
+          ? 'Checking for updates...'
+          : 'Get the latest release from GitHub',
+    ),
+    trailing: _checking
+        ? const SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.chevron_right),
+    onTap: _checking ? null : _checkForUpdates,
+  );
 }
 
 class _PrivacyScreen extends StatelessWidget {
