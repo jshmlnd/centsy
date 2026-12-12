@@ -12,6 +12,9 @@ enum Currency {
   final String symbol;
   final String label;
 
+  /// Digits after the point: none for yen and Taiwan dollars.
+  int get decimals => this == jpy || this == twd ? 0 : 2;
+
   static Currency fromCode(String? code) =>
       values.firstWhere((c) => c.code == code, orElse: () => php);
 }
