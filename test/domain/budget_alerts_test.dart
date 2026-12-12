@@ -82,6 +82,29 @@ void main() {
       ]);
     });
 
+    test('monthly income expands the overall alert budget only', () async {
+      await db.setBudget(month: month, amountCentavos: 10000);
+      await db.setBudget(
+        month: month,
+        categoryId: 'food',
+        amountCentavos: 5000,
+      );
+      await db.saveTxn(
+        makeTxn(
+          type: TxnType.income,
+          categoryId: 'salary',
+          amount: 5000,
+          at: day,
+        ),
+      );
+      await spend(6000);
+
+      expect(notify.shown, [
+        ('Over budget', 'Food & Dining is ₱10.00 over its ₱50.00 limit.'),
+      ]);
+      expect(await db.effectiveBudget(month), 10000);
+    });
+
     test('jumping past 100% sends one over-budget alert, not two', () async {
       await db.setBudget(
         month: 'default',
@@ -101,6 +124,14 @@ void main() {
     });
 
     test('no budget, no alert', () async {
+      await db.saveTxn(
+        makeTxn(
+          type: TxnType.income,
+          categoryId: 'salary',
+          amount: 5000,
+          at: day,
+        ),
+      );
       await spend(999999);
       expect(notify.shown, isEmpty);
     });

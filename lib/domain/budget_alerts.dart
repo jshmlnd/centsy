@@ -30,13 +30,18 @@ Future<void> checkBudgetAlerts(
   if (await db.getSetting('budgetAlerts') == 'off') return;
   final currency = Currency.fromCode(await db.getSetting('currency'));
   String money(int minor) => formatMoney(minor, currency);
-  final expenses = (await db.txnsInMonth(month))
+  final transactions = await db.txnsInMonth(month);
+  final expenses = transactions
       .where((t) => t.type == TxnType.expense)
       .toList();
+  final income = transactions
+      .where((t) => t.type == TxnType.income)
+      .fold(0, (total, t) => total + t.amountCentavos);
 
   for (final cat in <String?>[null, categoryId]) {
-    final budget = await db.effectiveBudget(month, categoryId: cat);
-    if (budget == null) continue;
+    final savedBudget = await db.effectiveBudget(month, categoryId: cat);
+    if (savedBudget == null) continue;
+    final budget = savedBudget + (cat == null ? income : 0);
     final after = expenses
         .where((t) => cat == null || t.categoryId == cat)
         .fold(0, (a, t) => a + t.amountCentavos);

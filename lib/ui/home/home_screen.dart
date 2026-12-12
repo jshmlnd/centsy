@@ -33,6 +33,7 @@ class HomeScreen extends ConsumerWidget {
     final cats = ref.watch(categoryMapProvider).value ?? const {};
     final (spent, budget) =
         ref.watch(thisMonthBudgetProvider).value ?? (0, null);
+    final income = ref.watch(thisMonthIncomeProvider).value ?? 0;
     final tour = ref.watch(tourTargetsProvider);
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
     // Set in onboarding (Cash, a digital bank or wallet, or a bank card).
@@ -44,6 +45,10 @@ class HomeScreen extends ConsumerWidget {
 
     // The note shows what's left to spend this month; without a budget, what's spent.
     final left = budget == null ? null : budget - spent;
+    // Once income is logged: how much of budget + income is still unspent.
+    final leftShare = left != null && left >= 0 && income > 0
+        ? left / budget!
+        : null;
     final caption = switch (left) {
       null => 'spent this month · no budget set',
       < 0 => 'over your ${context.money(budget!)} budget',
@@ -65,6 +70,7 @@ class HomeScreen extends ConsumerWidget {
                   amount: left ?? spent,
                   over: left != null && left < 0,
                   caption: caption,
+                  leftShare: leftShare,
                   wallet: wallet,
                   kind: kind,
                   brand: brand,
@@ -161,6 +167,7 @@ class _BalanceNote extends StatelessWidget {
     required this.amount,
     required this.over,
     required this.caption,
+    required this.leftShare,
     required this.wallet,
     required this.kind,
     required this.brand,
@@ -170,6 +177,7 @@ class _BalanceNote extends StatelessWidget {
   final int amount;
   final bool over;
   final String caption;
+  final double? leftShare;
   final String wallet;
   final WalletKind kind;
   final WalletBrand? brand;
@@ -178,9 +186,12 @@ class _BalanceNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final percentLeft = leftShare == null
+        ? null
+        : '${(leftShare! * 100).toStringAsFixed(2)}% left this month';
     return Semantics(
       container: true,
-      label: '$wallet: ${context.money(amount)} $caption',
+      label: '$wallet: ${context.money(amount)} ${percentLeft ?? caption}',
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -239,14 +250,21 @@ class _BalanceNote extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    caption,
-                    style: TextStyle(
-                      color: over ? kRed : kInkSoft,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                  if (percentLeft == null)
+                    Text(
+                      caption,
+                      style: TextStyle(
+                        color: over ? kRed : kInkSoft,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  else
+                    _LeftIndicator(
+                      label: percentLeft,
+                      // A fifth or less left: the same line as the 80% alert.
+                      low: leftShare! <= 0.2,
                     ),
-                  ),
                   const SizedBox(height: 28),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -282,6 +300,44 @@ class _BalanceNote extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LeftIndicator extends StatelessWidget {
+  const _LeftIndicator({required this.label, required this.low});
+
+  final String label;
+  final bool low;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = low ? kRed : kIncomeText;
+    final icon = low ? Icons.south_east : Icons.north_east;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

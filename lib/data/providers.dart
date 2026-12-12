@@ -96,12 +96,24 @@ final budgetChangesProvider = StreamProvider<void>(
 /// (spent, budget) for the overall budget of the current month.
 final thisMonthBudgetProvider = StreamProvider<(int, int?)>((ref) {
   ref.watch(budgetChangesProvider);
+  final income = ref.watch(thisMonthIncomeProvider).value ?? 0;
   final db = ref.watch(dbProvider);
   final month = monthKey(ref.watch(currentMonthProvider));
   final spent = db
       .watchTxns(month: month, type: TxnType.expense)
       .map((l) => l.fold(0, (a, t) => a + t.amountCentavos));
-  return spent.asyncMap((s) async => (s, await db.effectiveBudget(month)));
+  return spent.asyncMap((s) async {
+    final budget = await db.effectiveBudget(month);
+    return (s, budget == null ? null : budget + income);
+  });
+});
+
+final thisMonthIncomeProvider = StreamProvider<int>((ref) {
+  final db = ref.watch(dbProvider);
+  final month = monthKey(ref.watch(currentMonthProvider));
+  return db
+      .watchTxns(month: month, type: TxnType.income)
+      .map((txns) => txns.fold(0, (total, txn) => total + txn.amountCentavos));
 });
 
 final currencyProvider = Provider<Currency>(

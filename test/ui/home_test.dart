@@ -1,11 +1,15 @@
 import 'package:expense_tracker/domain/money.dart';
+import 'package:expense_tracker/theme.dart';
 import 'package:expense_tracker/ui/home/home_screen.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ui_helpers.dart';
 
 void main() {
-  testWidgets('note shows what is left of the monthly budget', (tester) async {
+  testWidgets('note shows the share of budget plus income still left', (
+    tester,
+  ) async {
     final db = memoryDb();
     await tester.runAsync(() async {
       await db.saveTxn(
@@ -15,9 +19,101 @@ void main() {
       await db.setBudget(month: 'default', amountCentavos: 2500000);
     });
     await pumpWithDb(tester, db, const HomeScreen());
-    expect(find.text('₱23,097.00'), findsOneWidget);
-    expect(find.text('left of your ₱25,000.00 budget'), findsOneWidget);
+    expect(find.text('₱33,097.00'), findsOneWidget);
+    expect(find.text('₱1,903.00 of ₱35,000.00'), findsOneWidget);
+    // 33,097 left of 35,000 (25,000 budget + 10,000 income).
+    expect(find.text('94.56% left this month'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Icon>(find.byType(Icon))
+          .where(
+            (icon) =>
+                icon.icon == Icons.north_east && icon.color == kIncomeText,
+          ),
+      hasLength(1),
+    );
+    expect(find.text('left of your ₱25,000.00 budget'), findsNothing);
     expect(find.text('Blue Coffee'), findsOneWidget);
+    expect(
+      await tester.runAsync(() => db.effectiveBudget(monthKey(DateTime.now()))),
+      2500000,
+    );
+  });
+
+  testWidgets('income added this month expands the effective budget', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await tester.runAsync(
+      () => db.setBudget(month: 'default', amountCentavos: 2500000),
+    );
+    await pumpWithDb(tester, db, const HomeScreen());
+    expect(find.text('₱0.00 of ₱25,000.00'), findsOneWidget);
+
+    await tester.runAsync(
+      () => db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000),
+      ),
+    );
+    await settle(tester);
+
+    expect(find.text('₱0.00 of ₱35,000.00'), findsOneWidget);
+    expect(
+      await tester.runAsync(() => db.effectiveBudget(monthKey(DateTime.now()))),
+      2500000,
+    );
+  });
+
+  testWidgets('spending above income is not a negative percent', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 200000),
+      );
+      await db.saveTxn(makeTxn(amount: 958800));
+      await db.setBudget(month: 'default', amountCentavos: 2500000);
+    });
+    await pumpWithDb(tester, db, const HomeScreen());
+
+    // 17,412 left of 27,000; (income - spent) / income would say -379.40%.
+    expect(find.text('64.49% left this month'), findsOneWidget);
+    expect(find.textContaining('-'), findsNothing);
+  });
+
+  testWidgets('turns red when a fifth or less is left', (tester) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000),
+      );
+      await db.saveTxn(makeTxn(amount: 3000000));
+      await db.setBudget(month: 'default', amountCentavos: 2500000);
+    });
+    await pumpWithDb(tester, db, const HomeScreen());
+
+    expect(find.text('14.29% left this month'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Icon>(find.byType(Icon))
+          .where((icon) => icon.icon == Icons.south_east && icon.color == kRed),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('keeps the budget caption when no income is logged', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.saveTxn(makeTxn(amount: 190300));
+      await db.setBudget(month: 'default', amountCentavos: 2500000);
+    });
+    await pumpWithDb(tester, db, const HomeScreen());
+
+    expect(find.text('left of your ₱25,000.00 budget'), findsOneWidget);
+    expect(find.textContaining('% left this month'), findsNothing);
   });
 
   testWidgets('note shows how far over the budget you are', (tester) async {
@@ -35,7 +131,12 @@ void main() {
     tester,
   ) async {
     final db = memoryDb();
-    await tester.runAsync(() => db.saveTxn(makeTxn(amount: 1903)));
+    await tester.runAsync(() async {
+      await db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000),
+      );
+      await db.saveTxn(makeTxn(amount: 1903));
+    });
     await pumpWithDb(tester, db, const HomeScreen());
     expect(find.text('₱19.03'), findsOneWidget);
     expect(find.text('spent this month · no budget set'), findsOneWidget);
