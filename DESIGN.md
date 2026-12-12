@@ -1,5 +1,5 @@
 ---
-name: Expense Tracker (working title)
+name: Centsy
 description: A Philippines-first Android expense tracker printed like money; visual direction codenamed Salapi (banknote security print).
 colors:
   paper: "#F7F3EA"
@@ -164,9 +164,9 @@ components:
     textColor: "{colors.paper}"
 ---
 
-# Design System: Expense Tracker (working title)
+# Design System: Centsy
 
-The app has no name yet. "Salapi" is the codename of this visual direction, not the product name; keep it out of user-facing copy and identity work until a name is chosen.
+The app is called Centsy. "Salapi" is the codename of this visual direction, not the product name; keep it out of user-facing copy.
 
 ## Overview
 

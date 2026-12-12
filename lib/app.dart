@@ -13,7 +13,7 @@ class ExpenseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Expense Tracker',
+      title: 'Centsy',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: const AppGate(),

@@ -26,7 +26,7 @@ A Philippines-first tracker built around Philippine receipts and habits: on-devi
 - The screen structure and navigation (4 bottom tabs plus a + button) stay as built; the visual world is open for replacement.
 - Copy is in English.
 - Not yet built: optional sign-in with cloud backup (Plan 2); free tier plus Premium for AI scanning, 80 scans per month, paid extra scan packs (Plan 3).
-- Undecided: the app's name (placeholder "Expense Tracker").
+- Name: Centsy.
 
 ## Brand Commitments
 - Must not use the name, logo, or branding of the reference app that inspired the original layout.

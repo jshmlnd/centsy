@@ -1,4 +1,4 @@
-# expense_tracker
+# Centsy
 
 A new Flutter project.
 
