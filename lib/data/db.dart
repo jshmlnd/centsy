@@ -87,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'expense_tracker'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,7 +112,26 @@ class AppDatabase extends _$AppDatabase {
         }
       });
     },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await recolourSeededCategories();
+    },
   );
+
+  /// Moves seeded categories still on their schema-1 colour to the current
+  /// palette. Colours the person picked are left alone.
+  Future<void> recolourSeededCategories() async {
+    final now = DateTime.now();
+    for (final (id, _, _, color, _) in seedCategories) {
+      final old = legacySeedColours[id];
+      if (old == null) continue;
+      await (update(categories)
+            ..where((c) => c.id.equals(id) & c.colorValue.equals(old)))
+          .write(CategoriesCompanion(
+            colorValue: Value(color),
+            updatedAt: Value(now),
+          ));
+    }
+  }
 
   // Transactions
 

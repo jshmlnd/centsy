@@ -13,6 +13,7 @@ import '../../domain/money.dart';
 import '../../platform/notifications.dart';
 import '../../scan/receipt_parser.dart';
 import '../../scan/receipt_store.dart';
+import '../../theme.dart';
 import '../widgets/category_picker.dart';
 
 const kAmountError = 'Enter an amount between ₱0.01 and ₱9,999,999.99';
@@ -235,9 +236,10 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
             controller: _amount,
             autofocus: widget.existing == null,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
+            style: figures(36, color: kInk),
             decoration: InputDecoration(
               prefixText: '₱ ',
+              prefixStyle: figures(36, color: kInkSoft),
               hintText: '0.00',
               errorText: showError ? kAmountError : null,
             ),
@@ -253,7 +255,7 @@ class _EditTxnScreenState extends ConsumerState<EditTxnScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Category', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text('Category', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           CategoryPicker(
             type: _type,

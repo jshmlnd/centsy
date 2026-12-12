@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
@@ -7,6 +8,7 @@ import '../../domain/insights.dart';
 import '../../domain/money.dart';
 import '../../theme.dart';
 import '../widgets/budget_bar.dart';
+import '../widgets/guilloche.dart';
 import '../widgets/txn_tile.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -44,75 +46,24 @@ class HomeScreen extends ConsumerWidget {
         : '${formatPeso(net.abs())} this month';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: ListView(
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 12),
           children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: kGradient,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(32),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _BalanceNote(
+                balance: balance,
+                change: change,
+                up: up,
+                name: name,
+                month: DateFormat('MMM yyyy').format(ref.watch(currentMonthProvider)).toUpperCase(),
               ),
-              padding: EdgeInsets.fromLTRB(
-                20,
-                MediaQuery.paddingOf(context).top + 24,
-                20,
-                24,
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    'Balance',
-                    style: TextStyle(color: Colors.white70, fontSize: 16),
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    child: Text(
-                      formatPeso(balance),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 48,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          up ? Icons.north_east : Icons.south_east,
-                          key: Key(up ? 'change_up' : 'change_down'),
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          change,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _WalletCard(name: name),
-                ],
-              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: BudgetBar(spent: spent, budget: budget),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -144,16 +95,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: BudgetBar(spent: spent, budget: budget),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
+              padding: const EdgeInsets.fromLTRB(20, 24, 8, 4),
               child: Row(
                 children: [
-                  const Text(
-                    'Recent Transactions',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  Text(
+                    'Recent',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const Spacer(),
                   TextButton(
@@ -167,8 +114,9 @@ class HomeScreen extends ConsumerWidget {
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'No transactions yet. Tap + to add one.',
+                  'No transactions yet. Tap + to add one, or scan a receipt.',
                   textAlign: TextAlign.center,
+                  style: TextStyle(color: kInkSoft),
                 ),
               ),
             for (final t in recent)
@@ -181,43 +129,145 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _WalletCard extends StatelessWidget {
-  const _WalletCard({required this.name});
+/// The balance printed as a note: ink frame, guilloche rosette, engraved figure.
+class _BalanceNote extends StatelessWidget {
+  const _BalanceNote({
+    required this.balance,
+    required this.change,
+    required this.up,
+    required this.name,
+    required this.month,
+  });
+  final int balance;
+  final String change;
+  final bool up;
+  final String name;
+  final String month;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: 'Balance ${formatPeso(balance)}, ${up ? 'up' : 'down'} $change',
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: kNoteGround,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: kInk, width: 1.2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned.fill(child: Guilloche(rings: guillocheRings(balance))),
+            Positioned.fill(
+              child: Container(
+                margin: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  border: Border.all(color: kInk.withValues(alpha: 0.55), width: 0.6),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Microprint(name),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Balance',
+                    style: TextStyle(color: kInkSoft, fontSize: 13, letterSpacing: 0.4),
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatPeso(balance),
+                      style: figures(46, color: kInk),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        up ? Icons.north_east : Icons.south_east,
+                        key: Key(up ? 'change_up' : 'change_down'),
+                        size: 16,
+                        color: up ? kIncomeText : kRed,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          change,
+                          style: TextStyle(
+                            color: up ? kIncomeText : kRed,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: kInk,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      // An opaque backing so the rosette doesn't eat the thin serifs.
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        color: kNoteGround,
+                        child: Text(
+                          month,
+                          style: figures(14, weight: 700, color: kRed)
+                              .copyWith(letterSpacing: 1.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A line of repeated microtext along the top of the note.
+class _Microprint extends StatelessWidget {
+  const _Microprint(this.name);
   final String name;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 120,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.28),
-            Colors.white.withValues(alpha: 0.12),
-          ],
+    return ExcludeSemantics(
+      child: Text(
+        List.filled(16, '${name.toUpperCase()} · ₱ ·').join(' '),
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        softWrap: false,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontSize: 5.5,
+          letterSpacing: 0.8,
+          color: kInk.withValues(alpha: 0.45),
         ),
-        border: Border.all(color: Colors.white30),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
-          const Icon(
-            Icons.account_balance_wallet_outlined,
-            color: Colors.white,
-            size: 32,
-          ),
-        ],
       ),
     );
   }
@@ -237,31 +287,21 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Material(
-      color: Colors.white,
-      shape: const StadiumBorder(),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 20),
-              if (label != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  label!,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ],
-          ),
+    if (label == null) {
+      final button = FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(72, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
-      ),
+        child: Icon(icon, size: 22),
+      );
+      return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    }
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18),
+      label: Text(label!),
     );
-    return tooltip == null ? child : Tooltip(message: tooltip!, child: child);
   }
 }

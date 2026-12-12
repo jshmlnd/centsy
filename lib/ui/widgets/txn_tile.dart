@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
 import '../../domain/money.dart';
+import '../../theme.dart';
 import 'category_icon.dart';
 
+// A true minus and a thin space: a hyphen runs into the peso sign's bars.
 String signedAmount(Txn t) => t.type == TxnType.income
-    ? '+${formatPeso(t.amountCentavos)}'
-    : formatPeso(-t.amountCentavos);
+    ? '+\u2009${formatPeso(t.amountCentavos)}'
+    : '\u2212\u2009${formatPeso(t.amountCentavos)}';
 
 class TxnTile extends StatelessWidget {
   const TxnTile({
@@ -24,16 +26,26 @@ class TxnTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
       leading: CategoryIcon(category),
-      title: Text(txn.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        txn.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+      ),
       subtitle: Text(
         '${category?.name ?? 'Uncategorised'} · ${DateFormat('MMM d, h:mm a').format(txn.occurredAt)}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 12.5, color: kInkSoft),
       ),
       trailing: Text(
         signedAmount(txn),
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: txn.type == TxnType.income ? const Color(0xFF16A34A) : null,
+        style: figures(
+          16.5,
+          weight: 700,
+          color: txn.type == TxnType.income ? kIncomeText : kInk,
         ),
       ),
     );

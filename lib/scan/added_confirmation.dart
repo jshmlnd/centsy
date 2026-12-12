@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
 import '../data/db.dart';
 import '../data/providers.dart';
 import '../ui/widgets/budget_bar.dart';
@@ -28,13 +29,13 @@ class AddedConfirmation extends ConsumerWidget {
               const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.check_circle, color: Color(0xFF22C55E)),
+                  Icon(Icons.check_circle, color: kGreen),
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       'Added to your expenses',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: kPaper,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -50,7 +51,7 @@ class AddedConfirmation extends ConsumerWidget {
               const SizedBox(height: 16),
               const Text(
                 'Tap anywhere to finish',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: kPaperMuted),
               ),
             ],
           ),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db.dart';
+import '../../theme.dart';
+import 'guilloche.dart';
 
 /// Icon keys stored in the database, mapped to Material icons. Unknown keys fall back.
 const categoryIcons = <String, IconData>{
@@ -26,6 +28,7 @@ const categoryIcons = <String, IconData>{
   'savings': Icons.savings,
 };
 
+/// A category's denomination chip: an ink-ruled tile hatched in its colour.
 class CategoryIcon extends StatelessWidget {
   const CategoryIcon(this.category, {super.key, this.size = 40});
   final TxnCategory? category;
@@ -33,18 +36,23 @@ class CategoryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(category?.colorValue ?? 0xFF64748B);
+    final color = Color(category?.colorValue ?? 0xFF5B6474);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
+        color: kPaperLift,
+        borderRadius: BorderRadius.circular(size * 0.2),
+        border: Border.all(color: color, width: 1.2),
       ),
-      child: Icon(
-        categoryIcons[category?.icon] ?? Icons.label,
-        color: color,
-        size: size * 0.5,
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(
+        painter: HatchPainter(color.withValues(alpha: 0.22)),
+        child: Icon(
+          categoryIcons[category?.icon] ?? Icons.label,
+          color: color,
+          size: size * 0.5,
+        ),
       ),
     );
   }

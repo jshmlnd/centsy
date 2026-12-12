@@ -15,7 +15,7 @@ class ReceiptView extends StatelessWidget {
       width: 240,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: kPaperLift,
         borderRadius: BorderRadius.circular(4),
         boxShadow: const [
           BoxShadow(
@@ -31,7 +31,7 @@ class ReceiptView extends StatelessWidget {
           for (final (i, line) in lines.indexed)
             Container(
               width: double.infinity,
-              color: i < highlighted ? kPurple.withValues(alpha: 0.14) : null,
+              color: i < highlighted ? kBlue.withValues(alpha: 0.14) : null,
               child: Text(
                 line,
                 textAlign: i < 6 ? TextAlign.center : TextAlign.start,
@@ -39,7 +39,7 @@ class ReceiptView extends StatelessWidget {
                   fontFamily: 'monospace',
                   fontSize: 9,
                   height: 1.4,
-                  color: Colors.black87,
+                  color: kInk,
                 ),
               ),
             ),

@@ -6,7 +6,7 @@ const int kMaxCentavos = 999999999;
 final _fmt = NumberFormat('#,##0.00', 'en_US');
 
 String formatPeso(int centavos) {
-  final sign = centavos < 0 ? '-' : '';
+  final sign = centavos < 0 ? '−' : '';
   return '$sign₱${_fmt.format(centavos.abs() / 100)}';
 }
 

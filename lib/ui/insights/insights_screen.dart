@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import '../../domain/insights.dart';
 import '../../domain/money.dart';
 import '../../theme.dart';
 import '../widgets/category_icon.dart';
+import '../widgets/guilloche.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
@@ -86,7 +86,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ),
                   Text(
                     DateFormat('MMMM yyyy').format(_month),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   IconButton(
                     tooltip: 'Next month',
@@ -103,51 +103,36 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   child: Text(
                     'Nothing spent in ${DateFormat('MMMM').format(_month)} yet.',
                     textAlign: TextAlign.center,
+                    style: const TextStyle(color: kInkSoft),
                   ),
                 )
               else ...[
                 const Center(
-                  child: Text('Spent', style: TextStyle(color: Colors.black54)),
+                  child: Text('Spent', style: TextStyle(color: kInkSoft)),
                 ),
                 Center(
-                  child: Text(
-                    formatPeso(s.totalSpent),
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(formatPeso(s.totalSpent), style: figures(40)),
                   ),
                 ),
                 if (s.changePct != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'vs $prevName: ${s.changePct! >= 0 ? '+' : '-'}${s.changePct!.abs().round()}%'
+                      'vs $prevName: ${s.changePct! >= 0 ? '+' : '−'}${s.changePct!.abs().round()}%'
                       '${s.biggestJumpCategoryId == null ? '' : ' · biggest jump: ${cats[s.biggestJumpCategoryId]?.name ?? 'Other'}'}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black54),
+                      style: const TextStyle(color: kInkSoft),
                     ),
                   ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  height: 200,
-                  child: PieChart(
-                    PieChartData(
-                      centerSpaceRadius: 60,
-                      sectionsSpace: 2,
-                      sections: [
-                        for (final c in s.byCategory)
-                          PieChartSectionData(
-                            value: c.spent.toDouble(),
-                            color: Color(
-                              cats[c.categoryId]?.colorValue ?? 0xFF64748B,
-                            ),
-                            radius: 28,
-                            showTitle: false,
-                          ),
-                      ],
-                    ),
-                  ),
+                const SizedBox(height: 20),
+                _SpendBand(
+                  parts: [
+                    for (final c in s.byCategory)
+                      (c.spent, Color(cats[c.categoryId]?.colorValue ?? 0xFF5B6474)),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 for (final c in s.byCategory)
@@ -171,12 +156,15 @@ class _CategoryRow extends StatelessWidget {
     final level = budgetLevel(spend.spent, spend.limit);
     final color = switch (level) {
       BudgetLevel.over => kRed,
-      BudgetLevel.warning => kAmber,
-      _ => Color(category?.colorValue ?? 0xFF64748B),
+      BudgetLevel.warning => kGold,
+      _ => Color(category?.colorValue ?? 0xFF5B6474),
     };
-    return Card(
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: kRule)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Column(
           children: [
             Row(
@@ -192,33 +180,74 @@ class _CategoryRow extends StatelessWidget {
                 if (spend.over)
                   const Padding(
                     padding: EdgeInsets.only(right: 8),
-                    child: Text(
-                      '⚠ over',
-                      style: TextStyle(
-                        color: kRed,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline, size: 16, color: kRed),
+                        SizedBox(width: 3),
+                        Text(
+                          'Over',
+                          style: TextStyle(color: kRed, fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ),
                   ),
                 Text(
                   spend.limit == null
                       ? formatPeso(spend.spent)
                       : '${formatPeso(spend.spent)} of ${formatPeso(spend.limit!)}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
             if (spend.limit != null && spend.limit! > 0) ...[
               const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: (spend.spent / spend.limit!).clamp(0.0, 1.0),
-                  minHeight: 6,
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: (spend.spent / spend.limit!).clamp(0.0, 1.0)),
+                duration: kMotion,
+                curve: kMotionCurve,
+                builder: (_, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 4,
                   color: color,
-                  backgroundColor: color.withValues(alpha: 0.15),
+                  backgroundColor: kRule,
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the month went: one ink-ruled band, hatched segments in category colours.
+class _SpendBand extends StatelessWidget {
+  const _SpendBand({required this.parts});
+  final List<(int, Color)> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        height: 36,
+        decoration: BoxDecoration(
+          border: Border.all(color: kInk, width: 1.2),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (amount, color) in parts)
+              Expanded(
+                // Flex is whole centavos, scaled down to stay inside int range.
+                flex: (amount ~/ 100).clamp(1, 1 << 30),
+                child: Container(
+                  color: color.withValues(alpha: 0.85),
+                  child: CustomPaint(painter: HatchPainter(kPaper.withValues(alpha: 0.35), gap: 5)),
+                ),
+              ),
           ],
         ),
       ),

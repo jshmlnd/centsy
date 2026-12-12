@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/db.dart';
 import '../domain/money.dart';
 import '../theme.dart';
+import '../ui/widgets/guilloche.dart';
 import '../ui/widgets/category_icon.dart';
 import 'receipt_parser.dart';
 
@@ -43,7 +44,7 @@ class ScanResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: kPaper,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -58,10 +59,18 @@ class ScanResultCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 16,
-                backgroundColor: kPurple,
-                child: Icon(Icons.receipt_long, size: 16, color: Colors.white),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: kInk, width: 1.2),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: CustomPaint(
+                  painter: HatchPainter(kInk.withValues(alpha: 0.15)),
+                  child: const Icon(Icons.receipt_long, size: 16, color: kInk),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -78,7 +87,7 @@ class ScanResultCard extends StatelessWidget {
                           : 'Check the details. Tap anything to fix it.',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Colors.black54,
+                        color: kInkSoft,
                       ),
                     ),
                   ],
@@ -116,11 +125,7 @@ class ScanResultCard extends StatelessWidget {
             valueWidget: category == null
                 ? null
                 : Chip(
-                    avatar: Icon(
-                      categoryIcons[category!.icon] ?? Icons.label,
-                      size: 16,
-                      color: Color(category!.colorValue),
-                    ),
+                    avatar: CategoryIcon(category, size: 22),
                     label: Text(category!.name),
                     visualDensity: VisualDensity.compact,
                   ),
@@ -172,7 +177,7 @@ class _Field extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            Text(label, style: const TextStyle(color: Colors.black54)),
+            Text(label, style: const TextStyle(color: kInkSoft)),
             const SizedBox(width: 12),
             Expanded(
               child: Align(
@@ -183,16 +188,18 @@ class _Field extends StatelessWidget {
                       value ?? 'Tap to add',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                        fontSize: bold ? 18 : 14,
-                        color: missing ? kPurple : null,
-                      ),
+                      style: bold && !missing
+                          ? figures(20, weight: 700, color: kInk)
+                          : TextStyle(
+                              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                              fontSize: bold ? 18 : 14,
+                              color: missing ? kBlue : null,
+                            ),
                     ),
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.edit_outlined, size: 14, color: Colors.black38),
+            const Icon(Icons.edit_outlined, size: 14, color: kInkSoft),
           ],
         ),
       ),

@@ -26,7 +26,7 @@ void main() {
     });
     await pumpWithDb(tester, db, const InsightsScreen());
     expect(find.text('₱3,150.00'), findsOneWidget, reason: 'total spent');
-    expect(find.text('⚠ over'), findsOneWidget);
+    expect(find.text('Over'), findsOneWidget);
     expect(find.text('₱3,100.00 of ₱3,000.00'), findsOneWidget);
   });
 

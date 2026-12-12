@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T02:28:21.219235+00:00",
+  "title": "Design System: Expense Tracker (working title)",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#F7F3EA",
+        "tonalRamp": [
+          "#302A1C",
+          "#594C2E",
+          "#866F3C",
+          "#B69346",
+          "#C2AA74",
+          "#CFC1A1",
+          "#E0D9CA",
+          "#F5F3F0"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "canonical": "#F1ECE0",
+        "tonalRamp": [
+          "#2F2A1E",
+          "#564B31",
+          "#806D41",
+          "#AD914F",
+          "#BCA87A",
+          "#CCC0A4",
+          "#DFD9CC",
+          "#F4F3F0"
+        ]
+      },
+      "paper-lift": {
+        "role": "neutral",
+        "displayName": "Paper Lift",
+        "canonical": "#FBF8F2",
+        "tonalRamp": [
+          "#322A1B",
+          "#5D4C2A",
+          "#8C6F35",
+          "#C0943C",
+          "#C9AA6D",
+          "#D4C19C",
+          "#E2DAC8",
+          "#F5F3EF"
+        ]
+      },
+      "note-ground": {
+        "role": "neutral",
+        "displayName": "Note Ground",
+        "canonical": "#EEF3F6",
+        "tonalRamp": [
+          "#1F282D",
+          "#354752",
+          "#47677A",
+          "#5787A4",
+          "#80A2B6",
+          "#A8BCC8",
+          "#CDD7DD",
+          "#F0F3F4"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Banknote Navy Ink",
+        "canonical": "#14213D",
+        "tonalRamp": [
+          "#1B2231",
+          "#2B3A5C",
+          "#37518A",
+          "#3F67BD",
+          "#6F8BC7",
+          "#9EAED2",
+          "#C8D0E2",
+          "#EFF1F5"
+        ]
+      },
+      "ink-soft": {
+        "role": "primary",
+        "displayName": "Ink Soft",
+        "canonical": "#4A5468",
+        "tonalRamp": [
+          "#23252A",
+          "#3B414C",
+          "#535C6E",
+          "#697793",
+          "#8C96AA",
+          "#AFB5C1",
+          "#D1D4D9",
+          "#F1F2F3"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#D9D2C2",
+        "tonalRamp": [
+          "#2B2821",
+          "#4F4838",
+          "#74684D",
+          "#9B8961",
+          "#AFA387",
+          "#C4BDAC",
+          "#DBD7CF",
+          "#F4F3F1"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#8A8F99",
+        "tonalRamp": [
+          "#252628",
+          "#404247",
+          "#5B5F66",
+          "#757B86",
+          "#9599A1",
+          "#B4B7BC",
+          "#D3D5D7",
+          "#F2F2F3"
+        ]
+      },
+      "indicator": {
+        "role": "neutral",
+        "displayName": "Indicator",
+        "canonical": "#DCE6EF",
+        "tonalRamp": [
+          "#1E272F",
+          "#314455",
+          "#42627F",
+          "#4F80AC",
+          "#7A9DBB",
+          "#A5B9CB",
+          "#CCD6DE",
+          "#F0F2F4"
+        ]
+      },
+      "denomination-orange": {
+        "role": "data",
+        "displayName": "Denomination Orange",
+        "canonical": "#E4572E",
+        "tonalRamp": [
+          "#371D15",
+          "#692F1E",
+          "#A03E21",
+          "#DE491E",
+          "#DE7657",
+          "#E0A290",
+          "#E8CBC2",
+          "#F7F0EE"
+        ]
+      },
+      "denomination-red": {
+        "role": "tertiary",
+        "displayName": "Note Red",
+        "canonical": "#C0392B",
+        "tonalRamp": [
+          "#341B18",
+          "#622B25",
+          "#95362C",
+          "#CD3E2F",
+          "#D26E63",
+          "#D99D97",
+          "#E5C8C5",
+          "#F6EFEF"
+        ]
+      },
+      "denomination-violet": {
+        "role": "data",
+        "displayName": "Denomination Violet",
+        "canonical": "#6C4AB6",
+        "tonalRamp": [
+          "#231D30",
+          "#3C2F58",
+          "#543D84",
+          "#6A49B3",
+          "#8D76C0",
+          "#B0A2CE",
+          "#D1CAE0",
+          "#F1F0F5"
+        ]
+      },
+      "denomination-green": {
+        "role": "data",
+        "displayName": "Denomination Green",
+        "canonical": "#2E8B57",
+        "tonalRamp": [
+          "#1B3125",
+          "#2B5C41",
+          "#378A5C",
+          "#3FBC76",
+          "#6FC796",
+          "#9ED2B5",
+          "#C9E2D4",
+          "#EFF5F2"
+        ]
+      },
+      "denomination-gold": {
+        "role": "data",
+        "displayName": "Denomination Gold",
+        "canonical": "#D4A017",
+        "tonalRamp": [
+          "#382E14",
+          "#6A551D",
+          "#A37E1E",
+          "#E2AB19",
+          "#E1BA55",
+          "#E2CB8E",
+          "#E9DEC1",
+          "#F7F4EE"
+        ]
+      },
+      "denomination-blue": {
+        "role": "secondary",
+        "displayName": "Hundred Blue",
+        "canonical": "#1F6FB2",
+        "tonalRamp": [
+          "#172836",
+          "#214665",
+          "#27669B",
+          "#2685D5",
+          "#5DA0D8",
+          "#93BBDD",
+          "#C4D7E7",
+          "#EEF3F6"
+        ]
+      },
+      "print-teal": {
+        "role": "data",
+        "displayName": "Print Teal",
+        "canonical": "#1B8A8F",
+        "tonalRamp": [
+          "#173435",
+          "#226264",
+          "#289499",
+          "#29CBD3",
+          "#5FD1D6",
+          "#94D8DC",
+          "#C4E5E6",
+          "#EEF6F6"
+        ]
+      },
+      "print-magenta": {
+        "role": "data",
+        "displayName": "Print Magenta",
+        "canonical": "#A23B72",
+        "tonalRamp": [
+          "#311C27",
+          "#5A2D45",
+          "#873A63",
+          "#B84482",
+          "#C4729E",
+          "#D0A0BA",
+          "#E1C9D6",
+          "#F5F0F2"
+        ]
+      },
+      "print-umber": {
+        "role": "data",
+        "displayName": "Print Umber",
+        "canonical": "#8C5A2B",
+        "tonalRamp": [
+          "#32261A",
+          "#5D432A",
+          "#8C5F35",
+          "#C07C3C",
+          "#C9996D",
+          "#D4B79C",
+          "#E2D5C8",
+          "#F5F2EF"
+        ]
+      },
+      "print-olive": {
+        "role": "data",
+        "displayName": "Print Olive",
+        "canonical": "#6B7A2E",
+        "tonalRamp": [
+          "#2C301C",
+          "#51592E",
+          "#77863B",
+          "#A0B645",
+          "#B3C273",
+          "#C6D0A0",
+          "#DCE0CA",
+          "#F4F5F0"
+        ]
+      },
+      "print-slate": {
+        "role": "data",
+        "displayName": "Print Slate",
+        "canonical": "#5B6474",
+        "tonalRamp": [
+          "#242529",
+          "#3E4249",
+          "#575E6A",
+          "#6F798D",
+          "#9098A5",
+          "#B2B6BE",
+          "#D2D4D8",
+          "#F2F2F3"
+        ]
+      },
+      "income-text": {
+        "role": "state",
+        "displayName": "Income Green Text",
+        "canonical": "#1E6B43",
+        "tonalRamp": [
+          "#1A3326",
+          "#285F42",
+          "#328F5F",
+          "#38C47B",
+          "#6ACC99",
+          "#9BD5B7",
+          "#C7E3D5",
+          "#EFF6F2"
+        ]
+      },
+      "warn-text": {
+        "role": "state",
+        "displayName": "Warn Gold Text",
+        "canonical": "#8A6400",
+        "tonalRamp": [
+          "#3C3010",
+          "#745913",
+          "#B3860E",
+          "#FAB601",
+          "#F2C244",
+          "#ECCF84",
+          "#EEE0BC",
+          "#F8F5EC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-large": {
+        "displayName": "Display",
+        "purpose": "Largest serif heading; available in the scale."
+      },
+      "headline-small": {
+        "displayName": "Headline small",
+        "purpose": "App bar and dialog titles."
+      },
+      "title-large": {
+        "displayName": "Title",
+        "purpose": "Section heads such as Recent."
+      },
+      "figure-balance": {
+        "displayName": "Balance figure",
+        "purpose": "The balance on the note."
+      },
+      "figure-total": {
+        "displayName": "Total figure",
+        "purpose": "Month total on Insights."
+      },
+      "figure-row": {
+        "displayName": "Row figure",
+        "purpose": "Transaction amounts."
+      },
+      "figure-serial": {
+        "displayName": "Serial",
+        "purpose": "Uppercase month on the note, in Note Red."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row titles and reading text (Roboto)."
+      },
+      "label-button": {
+        "displayName": "Button label",
+        "purpose": "Filled and outlined buttons."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fab",
+        "value": "Material elevation 2",
+        "purpose": "The FAB only; no other surface casts a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "400ms cubic-bezier(0.33, 1, 0.68, 1) (Curves.easeOutCubic)",
+        "purpose": "Every state change: budget tick fill, category-limit bars."
+      },
+      {
+        "name": "guilloche-draw",
+        "value": "1100ms easeOutCubic, once",
+        "purpose": "Rosette draws in when Home opens; instant with animations off."
+      },
+      {
+        "name": "scan-reading",
+        "value": "1400ms loop; 600ms line reveal",
+        "purpose": "Scan stage reading line and receipt reveal."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "Primary action; ink stadium.",
+      "html": "<button class=\"ds-btn-filled\">Save</button>",
+      "css": ".ds-btn-filled{background:#14213D;color:#F7F3EA;border:none;border-radius:9999px;min-height:52px;padding:0 24px;font:600 15px Roboto,sans-serif;transition:opacity .4s cubic-bezier(.33,1,.68,1)}.ds-btn-filled:hover{opacity:.9}.ds-btn-filled:focus-visible{outline:2px solid #1F6FB2;outline-offset:2px}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Deposit and Withdraw; 1dp ink stroke.",
+      "html": "<button class=\"ds-btn-outlined\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z\" fill=\"currentColor\"/></svg>Deposit</button>",
+      "css": ".ds-btn-outlined{display:inline-flex;align-items:center;gap:8px;background:transparent;color:#14213D;border:1px solid #14213D;border-radius:9999px;min-height:52px;padding:0 24px;font:600 15px Roboto,sans-serif}.ds-btn-outlined:hover{background:#DCE6EF}.ds-btn-outlined:focus-visible{outline:2px solid #1F6FB2;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filled paper-lift field; ink border on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Merchant\">",
+      "css": ".ds-input{background:#FBF8F2;color:#14213D;border:1px solid #D9D2C2;border-radius:8px;padding:14px 12px;font:400 16px Roboto,sans-serif}.ds-input:focus-visible{outline:none;border:1.5px solid #14213D}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Stadium chip; indicator fill when selected.",
+      "html": "<span class=\"ds-chip\">All</span><span class=\"ds-chip ds-chip-on\">Expenses</span>",
+      "css": ".ds-chip{display:inline-block;margin-right:8px;background:#FBF8F2;color:#14213D;border:1px solid #D9D2C2;border-radius:9999px;padding:6px 14px;font:400 14px Roboto,sans-serif}.ds-chip-on{background:#DCE6EF}.ds-chip:hover{border-color:#14213D}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navigation-bar",
+      "description": "Material 3 NavigationBar on paper-deep.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-on\"><i></i>Home</a><a><i></i>Activity</a><a><i></i>Insights</a><a><i></i>Profile</a></nav>",
+      "css": ".ds-nav{display:flex;background:#F1ECE0;padding:12px 0}.ds-nav a{flex:1;text-align:center;font:400 12px Roboto,sans-serif;color:#14213D}.ds-nav i{display:block;margin:0 auto 4px;width:56px;height:28px;border-radius:9999px}.ds-nav-on{font-weight:600!important}.ds-nav-on i{background:#DCE6EF}"
+    },
+    {
+      "name": "Balance Note",
+      "kind": "card",
+      "refersTo": "balance-note",
+      "description": "Signature: the balance printed as a note over guilloche linework.",
+      "html": "<div class=\"ds-note\"><div class=\"ds-note-frame\"></div><div class=\"ds-note-micro\">MY WALLET · ₱ · MY WALLET · ₱ · MY WALLET · ₱ · MY WALLET · ₱</div><div class=\"ds-note-label\">Balance</div><div class=\"ds-note-fig\">₱14,239.00</div><div class=\"ds-note-foot\"><b>My Wallet</b><span>DEC 2026</span></div></div>",
+      "css": ".ds-note{position:relative;background:#EEF3F6 repeating-radial-gradient(circle at 80% 52%,transparent 0 7px,rgba(31,111,178,.32) 7px 7.7px);border:1.2px solid #14213D;border-radius:6px;padding:18px 22px 16px;color:#14213D;font-family:Roboto,sans-serif;overflow:hidden}.ds-note-frame{position:absolute;inset:6px;border:.6px solid rgba(20,33,61,.55);border-radius:3px}.ds-note-micro{font-size:5.5px;letter-spacing:.8px;color:rgba(20,33,61,.45);white-space:nowrap;overflow:hidden}.ds-note-label{margin-top:14px;font-size:13px;letter-spacing:.4px;color:#4A5468}.ds-note-fig{font-family:\"Noto Serif Display\",serif;font-variant-numeric:tabular-nums lining-nums;font-weight:800;font-size:46px;line-height:1.05;letter-spacing:-.2px}.ds-note-foot{display:flex;justify-content:space-between;margin-top:28px;font-size:14px}.ds-note-foot span{font-family:\"Noto Serif Display\",serif;font-variant-numeric:tabular-nums lining-nums;font-weight:700;color:#C0392B;letter-spacing:1.4px;background:#EEF3F6;padding:2px 6px}"
+    },
+    {
+      "name": "Budget Tick Rule",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Signature: spent of budget as microprint ticks; red when over.",
+      "html": "<div class=\"ds-tick\"><div class=\"ds-tick-fill\"></div></div>",
+      "css": ".ds-tick{position:relative;height:14px;background:repeating-linear-gradient(90deg,#D9D2C2 0 1px,transparent 1px 4px) 0 3px/100% 8px no-repeat}.ds-tick-fill{position:absolute;inset:0 40% 0 0;background:repeating-linear-gradient(90deg,#14213D 0 2px,transparent 2px 4px);transition:right .4s cubic-bezier(.33,1,.68,1)}.ds-tick:hover .ds-tick-fill{right:0;background:repeating-linear-gradient(90deg,#C0392B 0 2px,transparent 2px 4px)}"
+    },
+    {
+      "name": "Category Chip and Row",
+      "kind": "custom",
+      "refersTo": "category-chip",
+      "description": "Hatched denomination chip leading a transaction row.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-cat\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm1.5-6H6V6h12v5z\" fill=\"#1F6FB2\"/></svg></span><span class=\"ds-row-t\"><b>Jeepney</b><small>Transport · Dec 11, 5:29 PM</small></span><span class=\"ds-row-amt\">−&#8201;₱2,000.00</span></div>",
+      "css": ".ds-row{display:flex;align-items:center;gap:16px;padding:12px 20px;font-family:Roboto,sans-serif;color:#14213D}.ds-row:hover{background:#F4EFE4}.ds-cat{display:grid;place-items:center;width:40px;height:40px;border:1.2px solid #1F6FB2;border-radius:8px;background:#FBF8F2 repeating-linear-gradient(-45deg,rgba(31,111,178,.22) 0 1px,transparent 1px 4px)}.ds-row-t{flex:1;display:flex;flex-direction:column}.ds-row-t b{font-weight:500;font-size:15px}.ds-row-t small{font-size:12.5px;color:#4A5468}.ds-row-amt{font-family:\"Noto Serif Display\",serif;font-variant-numeric:tabular-nums lining-nums;font-weight:700;font-size:16.5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Printed Like Money",
+    "overview": "Every amount is printed the way a banknote prints its denomination. The ground is warm paper, the text is deep navy ink, and the only colour beyond ink comes from the peso denomination colours, which carry categories, data and state. Depth comes from linework rather than fills or shadows: a guilloche rosette behind the balance, a microprint line across the top of the note, intaglio hatching inside category chips and the spend band, and a tick-rule budget meter.\n\nPlatform is Android. Material 3 navigation and controls stay as Flutter ships them (NavigationBar, FAB, ListTile, filled and outlined buttons, chips, dialogs, bottom sheets); the brand arrives through ColorScheme roles, the type scale, shape, and the signature linework. Density is calm and one-handed: one note-sized panel at the top of Home, generous row height, a 16dp screen edge.\n\nThe banknote language is abstract by rule. No real banknote imagery ships: no portraits, seals, central-bank marks, or note layouts. All linework is drawn in code; the app ships no raster art.",
+    "keyCharacteristics": [
+      "Warm paper ground, navy ink text, hairline rules; no white cards, no gradients.",
+      "Figures (amounts, totals, the month serial) in an engraved display serif with tabular lining numerals; everything else in Roboto.",
+      "Six denomination colours plus five deeper print inks as the category and data palette.",
+      "Linework over fills: guilloche, microprint, hatching, tick rules.",
+      "Thin ink borders; the FAB is the only shadowed element.",
+      "One motion constant (400ms, ease-out cubic) for every state change.",
+      "Light theme only; a dark scheme is a known gap."
+    ],
+    "rules": [
+      {
+        "name": "The Denomination Rule",
+        "body": "Colour other than ink means a category, a data series or a budget state. Never use a denomination colour as decoration on chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Safe Rule",
+        "body": "Raw denomination green and gold are fills and strokes. Text in those hues uses income-text and warn-text.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Shell Rule",
+        "body": "There is one light scheme. A dark scheme does not exist yet; do not improvise per-screen dark styling outside the scan ink stage.",
+        "section": "colors"
+      },
+      {
+        "name": "The Engraved Figures Rule",
+        "body": "Every displayed peso amount uses `figures()`, so numerals are tabular and lining and columns align. Signed amounts use a true minus (U+2212) or plus followed by a thin space, never a hyphen against the peso sign.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "The display serif is for figures and headings only; never set body copy, buttons or labels in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Linework-Not-Shadow Rule",
+        "body": "Separate with an ink line, a rule or a tone step. Do not add soft card shadows or glows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do print every amount with `figures()`: tabular lining numerals, true minus with a thin space.",
+      "Do keep colour meaningful: denomination colours for categories, data and budget state; ink and paper for everything else.",
+      "Do use income-text and warn-text for green and gold text on paper.",
+      "Do separate surfaces with 1 to 1.2dp ink or rule lines and paper tone steps.",
+      "Do draw linework in code (guilloche, microprint, hatching, ticks) and keep it out of semantics.",
+      "Do keep Material 3 navigation and controls and theme them through ColorScheme roles.",
+      "Do use the 400ms ease-out cubic constant for state changes."
+    ],
+    "donts": [
+      "Don't use real banknote imagery: no portraits, seals, central-bank marks or note layouts.",
+      "Don't present the codename Salapi as the product name.",
+      "Don't add soft card shadows, glows or gradient fills; the FAB keeps its Material elevation and nothing else gains one.",
+      "Don't use white cards or a purple-gradient balance card.",
+      "Don't set body copy, buttons or labels in the display serif.",
+      "Don't ship raster art for linework; new linework is drawn in code.",
+      "Don't improvise a dark theme per screen; the dark scheme is an open gap to design as a whole."
+    ]
+  }
+}

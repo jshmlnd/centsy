@@ -4,12 +4,10 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/db.dart';
 import '../../data/providers.dart';
+import '../../theme.dart';
 import '../widgets/category_icon.dart';
 
-const _palette = [
-  0xFFF97316, 0xFF22C55E, 0xFF3B82F6, 0xFFEAB308, 0xFF06B6D4, //
-  0xFFEC4899, 0xFFEF4444, 0xFF8B5CF6, 0xFF14B8A6, 0xFF64748B,
-];
+const _palette = kCategoryPalette;
 
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
@@ -113,7 +111,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 leading: CategoryIcon(c),
                 title: Text(
                   c.name,
-                  style: const TextStyle(color: Colors.black54),
+                  style: const TextStyle(color: kInkSoft),
                 ),
                 trailing: TextButton(
                   onPressed: () => ref

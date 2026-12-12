@@ -301,7 +301,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                 height: 300,
                 child: Icon(
                   Icons.image_not_supported_outlined,
-                  color: Colors.white54,
+                  color: kPaperMuted,
                   size: 48,
                 ),
               ),
@@ -327,12 +327,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Container(
-        decoration: const BoxDecoration(gradient: kGradient),
+        decoration: const BoxDecoration(color: kInk),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
+            foregroundColor: kPaper,
             title: const Text('Scan receipt'),
           ),
           body: switch (_stage) {
@@ -362,14 +362,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                     children: [
                       Icon(
                         Icons.receipt_long_outlined,
-                        color: Colors.white,
+                        color: kPaper,
                         size: 40,
                       ),
                       SizedBox(height: 12),
                       Text(
                         'Scan a receipt',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: kPaper,
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),
@@ -378,7 +378,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                       Text(
                         "We'll pick out the shop, date, items and total for you.",
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white70),
+                        style: TextStyle(color: kPaperMuted),
                       ),
                     ],
                   ),
@@ -422,10 +422,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white24,
+            color: kPaper.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text(_status, style: const TextStyle(color: Colors.white)),
+          child: Text(_status, style: const TextStyle(color: kPaper)),
         ),
         Expanded(
           child: Center(
@@ -443,10 +443,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                           child: Container(
                             height: 3,
                             decoration: BoxDecoration(
-                              color: kPurple,
+                              color: kBlue,
                               boxShadow: [
                                 BoxShadow(
-                                  color: kPurple.withValues(alpha: 0.6),
+                                  color: kBlue.withValues(alpha: 0.6),
                                   blurRadius: 12,
                                 ),
                               ],
@@ -518,8 +518,8 @@ class _GlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.16),
-      shape: const StadiumBorder(side: BorderSide(color: Colors.white30)),
+      color: kPaper.withValues(alpha: 0.16),
+      shape: const StadiumBorder(side: BorderSide(color: kPaperFaint)),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -528,13 +528,13 @@ class _GlassButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: Colors.white, size: 20),
+              Icon(icon, color: kPaper, size: 20),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: kPaper,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

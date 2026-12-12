@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme.dart';
 import '../../data/db.dart';
 import '../../data/providers.dart';
 import '../../domain/money.dart';
@@ -202,7 +203,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                                           : -t.amountCentavos),
                                 ),
                               ),
-                              style: const TextStyle(color: Colors.black54),
+                              style: const TextStyle(color: kInkSoft),
                             ),
                           ],
                         ),
