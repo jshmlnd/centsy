@@ -35,4 +35,43 @@ void main() {
     await settle(tester);
     expect(await tester.runAsync(() => db.getSetting('budgetAlerts')), 'off');
   });
+
+  testWidgets('wallet tile changes the wallet', (tester) async {
+    final db = memoryDb();
+    await pumpWithDb(tester, db, const ProfileScreen());
+    await tester.tap(find.byKey(const Key('wallet')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('kind_digital')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('brand_gcash')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('brand_gcash')));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runAsync<String?>(() => db.getSetting('walletName')),
+      'GCash',
+    );
+    expect(find.text('GCash'), findsOneWidget);
+  });
+
+  testWidgets('replay tour clears tourDone and calls back', (tester) async {
+    final db = memoryDb();
+    var replayed = false;
+    await tester.runAsync(() => db.setSetting('tourDone', 'yes'));
+    await pumpWithDb(
+      tester,
+      db,
+      ProfileScreen(onReplayTour: () => replayed = true),
+    );
+    await tester.tap(find.byKey(const Key('replay_tour')));
+    await settle(tester);
+    expect(
+      await tester.runAsync<String?>(() => db.getSetting('tourDone')),
+      'no',
+    );
+    expect(replayed, isTrue);
+  });
 }

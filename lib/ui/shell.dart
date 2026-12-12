@@ -82,7 +82,7 @@ class _ShellState extends ConsumerState<Shell>
               ),
               const ActivityScreen(),
               const InsightsScreen(),
-              const ProfileScreen(),
+              ProfileScreen(onReplayTour: () => _go(0)),
             ].indexed)
               TickerMode(enabled: _tab == i, child: tab),
           ],

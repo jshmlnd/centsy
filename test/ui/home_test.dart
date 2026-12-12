@@ -91,4 +91,16 @@ void main() {
     await settle(tester);
     expect(find.text('₱0.00 of ₱10,000.00'), findsOneWidget);
   });
+
+  testWidgets('card shows the wallet mark', (tester) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.setSetting('walletKind', 'digital');
+      await db.setSetting('walletBrand', 'gotyme');
+      await db.setSetting('walletName', 'GoTyme');
+    });
+    await pumpWithDb(tester, db, const HomeScreen());
+    expect(find.text('GoTyme'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
+  });
 }

@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
 import '../../domain/money.dart';
+import '../../domain/wallet_brands.dart';
 import '../../theme.dart';
 import '../tour/tour_targets.dart';
 import '../widgets/budget_bar.dart';
 import '../widgets/guilloche.dart';
 import '../widgets/motion.dart';
 import '../widgets/txn_tile.dart';
+import '../widgets/wallet_mark.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -35,6 +37,10 @@ class HomeScreen extends ConsumerWidget {
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
     // Set in onboarding (Cash, a digital bank or wallet, or a bank card).
     final wallet = ref.watch(settingProvider('walletName')).value ?? 'Cash';
+    final kind = WalletKind.fromName(
+      ref.watch(settingProvider('walletKind')).value,
+    );
+    final brand = brandById(ref.watch(settingProvider('walletBrand')).value);
 
     // The note shows what's left to spend this month; without a budget, what's spent.
     final left = budget == null ? null : budget - spent;
@@ -59,6 +65,8 @@ class HomeScreen extends ConsumerWidget {
                   over: left != null && left < 0,
                   caption: caption,
                   wallet: wallet,
+                  kind: kind,
+                  brand: brand,
                   name: name,
                   month: DateFormat('MMM yyyy')
                       .format(ref.watch(currentMonthProvider))
@@ -153,6 +161,8 @@ class _BalanceNote extends StatelessWidget {
     required this.over,
     required this.caption,
     required this.wallet,
+    required this.kind,
+    required this.brand,
     required this.name,
     required this.month,
   });
@@ -160,6 +170,8 @@ class _BalanceNote extends StatelessWidget {
   final bool over;
   final String caption;
   final String wallet;
+  final WalletKind kind;
+  final WalletBrand? brand;
   final String name;
   final String month;
 
@@ -198,15 +210,23 @@ class _BalanceNote extends StatelessWidget {
                 children: [
                   _Microprint(wallet),
                   const SizedBox(height: 14),
-                  Text(
-                    wallet,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: kInkSoft,
-                      fontSize: 13,
-                      letterSpacing: 0.4,
-                    ),
+                  Row(
+                    children: [
+                      WalletMark(kind: kind, brand: brand, size: 22),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          wallet,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: kInkSoft,
+                            fontSize: 13,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   FittedBox(

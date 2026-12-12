@@ -18,6 +18,7 @@ class WalletPicker extends ConsumerStatefulWidget {
     this.onBack,
     this.index,
     this.primaryLabel = 'Continue',
+    this.title = 'Set up your first wallet',
   });
 
   /// Called with the save; onboarding runs it inside its step guard.
@@ -25,6 +26,7 @@ class WalletPicker extends ConsumerStatefulWidget {
   final VoidCallback? onBack;
   final int? index;
   final String primaryLabel;
+  final String title;
 
   @override
   ConsumerState<WalletPicker> createState() => _WalletPickerState();
@@ -89,7 +91,7 @@ class _WalletPickerState extends ConsumerState<WalletPicker> {
     final choice = _choice;
     return StepScaffold(
       index: widget.index,
-      title: 'Set up your first wallet',
+      title: widget.title,
       subtitle: "Just a name and a mark. It doesn't connect to anything.",
       onBack: widget.onBack,
       primaryLabel: widget.primaryLabel,

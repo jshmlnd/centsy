@@ -8,12 +8,19 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/providers.dart';
 import '../../domain/csv_export.dart';
+import '../../domain/wallet_brands.dart';
+import '../../theme.dart';
 import '../budgets/budgets_screen.dart';
 import '../categories/categories_screen.dart';
+import '../onboarding/wallet_picker.dart';
+import '../widgets/wallet_mark.dart';
 import '../widgets/text_dialog.dart';
 
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.onReplayTour});
+
+  /// Takes the person back to Home, where the tour runs again.
+  final VoidCallback? onReplayTour;
 
   void _open(BuildContext context, Widget screen) =>
       Navigator.of(context)
@@ -24,7 +31,7 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     String current,
   ) async {
-    final v = await askText(context, 'Display name', current);
+    final v = await askText(context, 'Your name', current);
     if (v == null || v.trim().isEmpty) return;
     await ref.read(dbProvider).setSetting('displayName', v.trim());
   }
@@ -48,6 +55,11 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
+    final wallet = ref.watch(settingProvider('walletName')).value ?? 'Cash';
+    final kind = WalletKind.fromName(
+      ref.watch(settingProvider('walletKind')).value,
+    );
+    final brand = brandById(ref.watch(settingProvider('walletBrand')).value);
     final alertsOn = ref.watch(settingProvider('budgetAlerts')).value != 'off';
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -56,9 +68,33 @@ class ProfileScreen extends ConsumerWidget {
           ListTile(
             key: const Key('display_name'),
             leading: const Icon(Icons.badge_outlined),
-            title: const Text('Display name'),
+            title: const Text('Your name'),
             subtitle: Text(name),
             onTap: () => _editName(context, ref, name),
+          ),
+          ListTile(
+            key: const Key('wallet'),
+            leading: WalletMark(kind: kind, brand: brand, size: 24),
+            title: const Text('Wallet'),
+            subtitle: Text(wallet),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _open(
+              context,
+              Builder(
+                builder: (route) => Scaffold(
+                  backgroundColor: kPaper,
+                  body: WalletPicker(
+                    title: 'Your wallet',
+                    primaryLabel: 'Save',
+                    onBack: () => Navigator.of(route).pop(),
+                    onDone: ([save]) async {
+                      await save?.call();
+                      if (route.mounted) Navigator.of(route).pop();
+                    },
+                  ),
+                ),
+              ),
+            ),
           ),
           SwitchListTile(
             key: const Key('budget_alerts'),
@@ -96,6 +132,16 @@ class ProfileScreen extends ConsumerWidget {
                 );
               }
             }),
+          ),
+          ListTile(
+            key: const Key('replay_tour'),
+            leading: const Icon(Icons.tour_outlined),
+            title: const Text('Replay tour'),
+            subtitle: const Text('A quick look around Home'),
+            onTap: () async {
+              await ref.read(dbProvider).setSetting('tourDone', 'no');
+              onReplayTour?.call();
+            },
           ),
           const Divider(),
           ListTile(
