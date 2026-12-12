@@ -1,17 +1,25 @@
 # Centsy
 
-A new Flutter project.
+## Build a signed Android APK
 
-## Getting Started
+Create a release keystore and keep it backed up:
 
-This project is a starting point for a Flutter application.
+```powershell
+keytool -genkey -v -keystore android/app/centsy-release.jks -keyalg RSA -keysize 3072 -validity 10000 -alias centsy
+```
 
-A few resources to get you started if this is your first Flutter project:
+Create `android/key.properties` with the keystore credentials:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```properties
+storePassword=<keystore password>
+keyPassword=<key password>
+keyAlias=centsy
+storeFile=app/centsy-release.jks
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Build the APK with `flutter build apk --release`. The project version is set in
+`pubspec.yaml`; the APK is written to
+`build/app/outputs/flutter-apk/app-release.apk`.
+
+Never commit `android/key.properties` or the keystore. Keep a secure backup:
+the same key is required to sign future updates.
