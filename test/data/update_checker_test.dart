@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:expense_tracker/data/update_checker.dart';
@@ -70,5 +71,51 @@ void main() {
     addTearDown(checker.close);
 
     expect(checker.check(), throwsFormatException);
+  });
+
+  group('download', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('centsy_update'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    final uri = Uri.parse(
+      'https://github.com/jshmlnd/centsy/releases/download/v1.1.0/a.apk',
+    );
+    UpdateChecker checker(int declared) => UpdateChecker(
+      client: MockClient.streaming(
+        (_, _) async => http.StreamedResponse(
+          Stream.fromIterable([
+            [1, 2],
+            [3, 4],
+          ]),
+          200,
+          contentLength: declared,
+        ),
+      ),
+      downloadDirectory: () async => dir,
+    );
+
+    test('saves the APK and reports progress', () async {
+      final progress = <double>[];
+      final file = await checker(4).download(uri, onProgress: progress.add);
+      expect(file.readAsBytesSync(), [1, 2, 3, 4]);
+      expect(progress, [0.5, 1.0]);
+    });
+
+    test('a cut-off download leaves no file', () async {
+      await expectLater(
+        checker(9).download(uri),
+        throwsA(isA<HttpException>()),
+      );
+      expect(dir.listSync(recursive: true).whereType<File>(), isEmpty);
+    });
+
+    test('cancelling stops and leaves no file', () async {
+      await expectLater(
+        checker(4).download(uri, cancelled: () => true),
+        throwsA(isA<HttpException>()),
+      );
+      expect(dir.listSync(recursive: true).whereType<File>(), isEmpty);
+    });
   });
 }

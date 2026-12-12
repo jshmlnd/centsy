@@ -60,6 +60,10 @@ final dbProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
+final apkInstallerProvider = Provider<Future<void> Function(String path)>(
+  (ref) => installApk,
+);
+
 final updateCheckerProvider = Provider<UpdateChecker>((ref) {
   final checker = UpdateChecker();
   ref.onDispose(checker.close);

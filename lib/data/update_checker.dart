@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 
 final _latestReleaseUri = Uri.https(
   'api.github.com',
@@ -28,11 +30,58 @@ class UpdateChecker {
   UpdateChecker({
     http.Client? client,
     Future<String> Function()? currentVersion,
+    Future<Directory> Function()? downloadDirectory,
   }) : _client = client ?? http.Client(),
-       _currentVersion = currentVersion ?? _installedVersion;
+       _currentVersion = currentVersion ?? _installedVersion,
+       _downloadDirectory = downloadDirectory ?? getTemporaryDirectory;
 
   final http.Client _client;
   final Future<String> Function() _currentVersion;
+  final Future<Directory> Function() _downloadDirectory;
+
+  /// Saves the APK in the app's cache. A partial file is never left behind.
+  Future<File> download(
+    Uri uri, {
+    void Function(double progress)? onProgress,
+    bool Function()? cancelled,
+  }) async {
+    // "updates" is the only folder the Android file provider shares.
+    final folder = Directory('${(await _downloadDirectory()).path}/updates');
+    if (folder.existsSync()) folder.deleteSync(recursive: true);
+    folder.createSync(recursive: true);
+    final part = File('${folder.path}/centsy.apk.part');
+
+    final response = await _client
+        .send(http.Request('GET', uri))
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != HttpStatus.ok) {
+      throw HttpException('HTTP ${response.statusCode}.', uri: uri);
+    }
+    final total = response.contentLength;
+    var received = 0;
+    final sink = part.openWrite();
+    try {
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 30),
+      )) {
+        if (cancelled?.call() ?? false) {
+          throw const HttpException('Download cancelled.');
+        }
+        sink.add(chunk);
+        received += chunk.length;
+        if (total != null && total > 0) onProgress?.call(received / total);
+      }
+      await sink.close();
+      if (total != null && received != total) {
+        throw const HttpException('The download was cut off.');
+      }
+    } catch (_) {
+      await sink.close();
+      if (part.existsSync()) part.deleteSync();
+      rethrow;
+    }
+    return part.renameSync('${folder.path}/centsy.apk');
+  }
 
   Future<UpdateCheckResult> check() async {
     final currentVersion = _normalizeVersion(await _currentVersion());
@@ -98,6 +147,10 @@ class UpdateChecker {
 
   void close() => _client.close();
 }
+
+/// Hands a downloaded APK to Android's installer, which asks the person first.
+Future<void> installApk(String path) =>
+    const MethodChannel('centsy/update').invokeMethod<void>('install', path);
 
 Future<String> _installedVersion() async =>
     (await PackageInfo.fromPlatform()).version;

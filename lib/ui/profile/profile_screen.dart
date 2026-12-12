@@ -1,11 +1,12 @@
 import 'dart:io';
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers.dart';
 import '../../data/update_checker.dart';
@@ -221,21 +222,68 @@ class _CheckForUpdatesTileState extends ConsumerState<_CheckForUpdatesTile> {
           content: Text('Centsy ${result.latestVersion} is available.'),
           duration: const Duration(seconds: 10),
           action: SnackBarAction(
-            label: 'Download',
-            onPressed: () => _openDownload(result.apkUri),
+            label: 'Update',
+            onPressed: () => _update(result),
           ),
         ),
       );
   }
 
-  Future<void> _openDownload(Uri uri) async {
+  Future<void> _update(UpdateCheckResult result) async {
+    if (!mounted) return;
+    // Read before the download: the tile can scroll away while it runs.
+    final checker = ref.read(updateCheckerProvider);
+    final install = ref.read(apkInstallerProvider);
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final progress = ValueNotifier<double?>(null);
+    var cancelled = false;
+    final dialog = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text('Downloading Centsy ${result.latestVersion}'),
+          content: ValueListenableBuilder<double?>(
+            valueListenable: progress,
+            builder: (context, value, _) =>
+                LinearProgressIndicator(value: value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                cancelled = true;
+                navigator.pop();
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+    unawaited(navigator.push(dialog));
+    void close() {
+      if (!cancelled) navigator.removeRoute(dialog);
+    }
+
     try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) {
-        _showMessage("Couldn't open the APK download.");
-      }
+      final file = await checker.download(
+        result.apkUri,
+        onProgress: (value) => progress.value = value,
+        cancelled: () => cancelled,
+      );
+      if (cancelled) return;
+      close();
+      await install(file.path);
     } on Exception {
-      if (mounted) _showMessage("Couldn't open the APK download.");
+      if (cancelled) return;
+      if (dialog.isActive) close();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't install the update. Please try again."),
+        ),
+      );
     }
   }
 
@@ -253,7 +301,7 @@ class _CheckForUpdatesTileState extends ConsumerState<_CheckForUpdatesTile> {
     subtitle: Text(
       _checking
           ? 'Checking for updates...'
-          : 'Get the latest release from GitHub',
+          : 'Download and install the latest version',
     ),
     trailing: _checking
         ? const SizedBox.square(

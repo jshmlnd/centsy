@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:expense_tracker/ui/home/home_screen.dart';
 import 'package:expense_tracker/data/providers.dart';
@@ -90,7 +91,72 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Centsy 1.1.0 is available.'), findsOneWidget);
-    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
+  });
+
+  testWidgets('Update downloads in the app and opens the installer', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    final dir = Directory.systemTemp.createTempSync('centsy_update');
+    final installed = <String>[];
+    final checker = UpdateChecker(
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('.apk')) {
+          return http.Response.bytes([1, 2, 3], 200);
+        }
+        return http.Response(
+          jsonEncode({
+            'tag_name': 'v1.1.0',
+            'assets': [
+              {
+                'name': 'Centsy-1.1.0.apk',
+                'browser_download_url':
+                    'https://github.com/jshmlnd/centsy/releases/download/'
+                    'v1.1.0/Centsy-1.1.0.apk',
+              },
+            ],
+          }),
+          200,
+        );
+      }),
+      currentVersion: () async => '1.0.0',
+      downloadDirectory: () async => dir,
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      checker.close();
+      await db.close();
+      dir.deleteSync(recursive: true);
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          updateCheckerProvider.overrideWithValue(checker),
+          apkInstallerProvider.overrideWithValue(
+            (path) async => installed.add(path),
+          ),
+        ],
+        child: const MaterialApp(home: ProfileScreen()),
+      ),
+    );
+    await settle(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('check_for_updates')));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update'));
+    await settle(tester);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    expect(installed.single, endsWith('.apk'));
+    expect(File(installed.single).readAsBytesSync(), [1, 2, 3]);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('wallet tile changes the wallet', (tester) async {
