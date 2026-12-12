@@ -13,6 +13,7 @@ import '../../domain/wallet_brands.dart';
 import '../../theme.dart';
 import '../budgets/budgets_screen.dart';
 import '../categories/categories_screen.dart';
+import 'currency_screen.dart';
 import '../onboarding/wallet_picker.dart';
 import '../widgets/wallet_mark.dart';
 import '../widgets/text_dialog.dart';
@@ -63,6 +64,7 @@ class ProfileScreen extends ConsumerWidget {
       ref.watch(settingProvider('walletKind')).value,
     );
     final brand = brandById(ref.watch(settingProvider('walletBrand')).value);
+    final currency = ref.watch(currencyProvider);
     final alertsOn = ref.watch(settingProvider('budgetAlerts')).value != 'off';
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -74,6 +76,14 @@ class ProfileScreen extends ConsumerWidget {
             title: const Text('Your name'),
             subtitle: Text(name),
             onTap: () => _editName(context, ref, name),
+          ),
+          ListTile(
+            key: const Key('currency'),
+            leading: const Icon(Icons.currency_exchange),
+            title: const Text('Currency'),
+            subtitle: Text('${currency.code} · ${currency.label}'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _open(context, const CurrencyScreen()),
           ),
           ListTile(
             key: const Key('wallet'),

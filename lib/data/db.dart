@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../domain/currency.dart';
+import '../domain/money.dart';
 import 'seed.dart';
 
 part 'db.g.dart';
@@ -285,4 +289,51 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> setSetting(String key, String value) => into(settings)
       .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+
+  /// The only way the currency changes. Amounts are relabelled, not
+  /// converted; between a currency with cents and one without, every stored
+  /// amount is rescaled (cents rounded) and its row's updatedAt bumped.
+  Future<void> changeCurrency(Currency to) => transaction(() async {
+    final from = Currency.fromCode(await getSetting('currency'));
+    if (from.decimals != to.decimals) {
+      final now = DateTime.now();
+      int scale(int v) => rescaleMinor(v, from: from, to: to);
+      for (final t in await select(txns).get()) {
+        await (update(txns)..where((r) => r.id.equals(t.id))).write(
+          TxnsCompanion(
+            amountCentavos: Value(scale(t.amountCentavos)),
+            itemsJson: Value(_rescaleItems(t.itemsJson, scale)),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+      for (final b in await select(budgets).get()) {
+        await (update(budgets)..where((r) => r.id.equals(b.id))).write(
+          BudgetsCompanion(
+            amountCentavos: Value(scale(b.amountCentavos)),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+    }
+    // Filipino wording only in pesos; a name someone chose is left alone.
+    final (old, next) = to == Currency.php
+        ? ('Phone & Internet', 'Load & Internet')
+        : ('Load & Internet', 'Phone & Internet');
+    await (update(
+      categories,
+    )..where((c) => c.id.equals('load') & c.name.equals(old))).write(
+      CategoriesCompanion(name: Value(next), updatedAt: Value(DateTime.now())),
+    );
+    await setSetting('currency', to.code);
+  });
+
+  static String? _rescaleItems(String? json, int Function(int) scale) {
+    if (json == null) return null;
+    final items = (jsonDecode(json) as List).cast<Map<String, dynamic>>();
+    return jsonEncode([
+      for (final i in items)
+        {...i, 'amountCentavos': scale(i['amountCentavos'] as int)},
+    ]);
+  }
 }

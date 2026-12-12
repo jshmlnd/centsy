@@ -137,4 +137,23 @@ void main() {
     final label = t.getSize(find.text('Allow notifications'));
     expect(button.height, greaterThanOrEqualTo(label.height + 16));
   });
+
+  testWidgets('existing install picking yen at onboarding rescales its pesos', (
+    t,
+  ) async {
+    final db = memoryDb();
+    await t.runAsync(() async {
+      await db.saveTxn(makeTxn(amount: 123456));
+      await db.setSetting('displayName', 'Joshua');
+      await db.setSetting('onboardingStep', 'currency');
+      await db.setSetting('currency', 'PHP');
+    });
+    await pumpWithDb(t, db, const AppGate());
+    await t.tap(find.byKey(const Key('currency_JPY')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('onboarding_primary')));
+    await go(t);
+    final txns = await t.runAsync(() => db.watchTxns().first);
+    expect(txns!.single.amountCentavos, 1235);
+  });
 }

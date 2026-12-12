@@ -1,3 +1,6 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:expense_tracker/domain/currency.dart';
+import 'package:expense_tracker/domain/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
@@ -154,5 +157,76 @@ void main() {
     expect(await db.getSetting('displayName'), isNull);
     await db.setSetting('displayName', 'Juan');
     expect(await db.getSetting('displayName'), 'Juan');
+  });
+
+  group('changeCurrency', () {
+    Future<Txn> only() async => (await db.watchTxns().first).single;
+    Future<String> loadName() async => (await db.watchCategories().first)
+        .firstWhere((c) => c.id == 'load')
+        .name;
+
+    test('to yen rescales amounts, items and budgets', () async {
+      await db.saveTxn(
+        makeTxn(amount: 123456).copyWith(
+          itemsJson: const Value('[{"name":"Tea","amountCentavos":12350}]'),
+        ),
+      );
+      await db.setBudget(month: 'default', amountCentavos: 2500050);
+      await db.changeCurrency(Currency.jpy);
+      final t = await only();
+      expect(t.amountCentavos, 1235);
+      expect(t.itemsJson, contains('"amountCentavos":124'));
+      expect(await db.effectiveBudget(monthKey(DateTime.now())), 25001);
+      expect(await db.getSetting('currency'), 'JPY');
+    });
+
+    test('round trip to yen and back drops the cents', () async {
+      await db.saveTxn(makeTxn(amount: 123456));
+      await db.changeCurrency(Currency.jpy);
+      await db.changeCurrency(Currency.php);
+      expect((await only()).amountCentavos, 123500);
+    });
+
+    test('same decimals only relabels', () async {
+      await db.saveTxn(makeTxn(amount: 123456));
+      final before = (await only()).updatedAt;
+      await db.changeCurrency(Currency.usd);
+      expect((await only()).amountCentavos, 123456);
+      expect((await only()).updatedAt, before);
+      expect(await db.getSetting('currency'), 'USD');
+    });
+
+    test('rescaled rows get a fresh updatedAt', () async {
+      await db.saveTxn(makeTxn(amount: 100));
+      // saveTxn stamps now; age the row so a bump is visible.
+      await db
+          .update(db.txns)
+          .write(TxnsCompanion(updatedAt: Value(DateTime(2026, 1, 1))));
+      await db.changeCurrency(Currency.twd);
+      expect((await only()).updatedAt.isAfter(DateTime(2026, 1, 2)), isTrue);
+    });
+
+    test('huge yen clamps when going to pesos', () async {
+      await db.setSetting('currency', 'JPY');
+      await db.saveTxn(makeTxn(amount: 999999999));
+      await db.changeCurrency(Currency.php);
+      expect((await only()).amountCentavos, kMaxMinor);
+    });
+
+    test('Load & Internet becomes Phone & Internet outside pesos', () async {
+      await db.changeCurrency(Currency.gbp);
+      expect(await loadName(), 'Phone & Internet');
+      await db.changeCurrency(Currency.php);
+      expect(await loadName(), 'Load & Internet');
+    });
+
+    test('a renamed category is left alone', () async {
+      final load = (await db.watchCategories().first).firstWhere(
+        (c) => c.id == 'load',
+      );
+      await db.saveCategory(load.copyWith(name: 'Mobile data'));
+      await db.changeCurrency(Currency.usd);
+      expect(await loadName(), 'Mobile data');
+    });
   });
 }

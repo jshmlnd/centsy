@@ -90,4 +90,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile'), findsOneWidget);
   });
+
+  testWidgets('changing currency warns, then rescales', (tester) async {
+    final db = memoryDb();
+    await tester.runAsync(() => db.saveTxn(makeTxn(amount: 123456)));
+    await pumpWithDb(tester, db, const ProfileScreen());
+    expect(find.text('PHP · Philippine peso'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('currency')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('currency_JPY')));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Amounts will be relabelled, not converted. Cents will be rounded.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Change'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runAsync<String?>(() => db.getSetting('currency')),
+      'JPY',
+    );
+    final txns = await tester.runAsync(() => db.watchTxns().first);
+    expect(txns!.single.amountCentavos, 1235);
+    expect(find.text('JPY · Japanese yen'), findsOneWidget);
+  });
+
+  testWidgets('Cancel keeps the currency', (tester) async {
+    final db = memoryDb();
+    await pumpWithDb(tester, db, const ProfileScreen());
+    await tester.tap(find.byKey(const Key('currency')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('currency_USD')));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Amounts will be relabelled, not converted.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(
+      await tester.runAsync<String?>(() => db.getSetting('currency')),
+      isNull,
+    );
+  });
 }
