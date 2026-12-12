@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:intl/intl.dart';
 
 import 'currency.dart';
@@ -50,7 +52,8 @@ int? parseMoney(String input, Currency c) {
 int rescaleMinor(int minor, {required Currency from, required Currency to}) {
   final v = switch (to.decimals - from.decimals) {
     0 => minor,
-    < 0 => minor >= 0 ? (minor + 50) ~/ 100 : -((-minor + 50) ~/ 100),
+    // Never rounds a real amount to nothing: stored amounts must stay above 0.
+    < 0 => minor > 0 ? max(1, (minor + 50) ~/ 100) : -((-minor + 50) ~/ 100),
     _ => minor * 100,
   };
   return v > kMaxMinor ? kMaxMinor : v;

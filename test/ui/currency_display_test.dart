@@ -1,4 +1,6 @@
 import 'package:expense_tracker/app.dart';
+import 'package:expense_tracker/data/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:expense_tracker/domain/currency.dart';
 import 'package:expense_tracker/ui/activity/activity_screen.dart';
 import 'package:expense_tracker/ui/edit_txn/edit_txn_screen.dart';
@@ -70,7 +72,50 @@ void main() {
       await db.setSetting('currency', 'GBP');
       await db.setBudget(month: 'default', amountCentavos: 100000);
     });
-    await pumpWithDb(t, db, const AppGate());
+    addTearDown(() async {
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+      await db.close();
+    });
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [dbProvider.overrideWithValue(db)],
+        child: const ExpenseApp(),
+      ),
+    );
+    await settle(t);
     expect(find.text('left of your £1,000.00 budget'), findsOneWidget);
+  });
+
+  testWidgets('the full app enters yen on a pushed screen', (tester) async {
+    final db = memoryDb();
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await db.close();
+    });
+    await tester.runAsync(() async {
+      await db.setSetting('onboarded', 'yes');
+      await db.setSetting('tourDone', 'yes');
+      await db.setSetting('currency', 'JPY');
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dbProvider.overrideWithValue(db)],
+        child: const ExpenseApp(),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.byTooltip('Add transaction'));
+    await tester.pumpAndSettle();
+    expect(find.text('¥ '), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('amount')), '1235');
+    await tester.tap(find.text('Food & Dining'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('save')));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    final txns = await tester.runAsync(() => db.watchTxns().first);
+    expect(txns!.single.amountCentavos, 1235);
   });
 }

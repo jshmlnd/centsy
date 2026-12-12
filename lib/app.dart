@@ -7,15 +7,18 @@ import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/shell.dart';
 import 'ui/widgets/currency_scope.dart';
 
-class ExpenseApp extends StatelessWidget {
+class ExpenseApp extends ConsumerWidget {
   const ExpenseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Centsy',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
+      // Above the Navigator, so pushed screens and dialogs see it too.
+      builder: (context, child) =>
+          CurrencyScope(currency: ref.watch(currencyProvider), child: child!),
       home: const AppGate(),
     );
   }
@@ -30,9 +33,6 @@ class AppGate extends ConsumerWidget {
     final onboarded = ref.watch(settingProvider('onboarded'));
     if (!onboarded.hasValue) return const Scaffold(backgroundColor: kPaper);
     if (onboarded.value != 'yes') return const OnboardingFlow();
-    return CurrencyScope(
-      currency: ref.watch(currencyProvider),
-      child: const Shell(),
-    );
+    return const Shell();
   }
 }

@@ -206,6 +206,13 @@ void main() {
       expect((await only()).updatedAt.isAfter(DateTime(2026, 1, 2)), isTrue);
     });
 
+    test('a few centavos become one yen, not zero', () async {
+      await db.saveTxn(makeTxn(amount: 40));
+      await db.changeCurrency(Currency.jpy);
+      expect((await only()).amountCentavos, 1);
+      expect(await db.getSetting('currency'), 'JPY');
+    });
+
     test('huge yen clamps when going to pesos', () async {
       await db.setSetting('currency', 'JPY');
       await db.saveTxn(makeTxn(amount: 999999999));
