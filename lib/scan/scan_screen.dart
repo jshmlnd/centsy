@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../data/db.dart';
 import '../data/providers.dart';
 import '../domain/budget_alerts.dart';
+import '../domain/currency.dart';
 import '../domain/money.dart';
 import '../platform/notifications.dart';
 import '../theme.dart';
@@ -123,6 +124,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       _status = 'Finding the total…';
     });
     final parsed = parseReceipt(lines);
+    // The parser reads centavo-style amounts; yen and Taiwan dollars have none.
+    final currency = CurrencyScope.read(context);
+    int toLocal(int v) => rescaleMinor(v, from: Currency.php, to: currency);
     setState(() {
       _revealing = true;
       _status = lines!.isEmpty ? 'No text found' : '${lines.length} lines read';
@@ -133,8 +137,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     setState(() {
       _merchant = parsed.merchant;
       _date = parsed.date;
-      _total = parsed.totalCentavos;
-      _items = parsed.items;
+      _total = parsed.totalCentavos == null
+          ? null
+          : toLocal(parsed.totalCentavos!);
+      _items = [
+        for (final i in parsed.items)
+          ReceiptItem(i.name, toLocal(i.amountCentavos)),
+      ];
       _categoryId = parsed.categoryId;
       _unreadable =
           lines!.isEmpty ||
@@ -399,6 +408,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               ),
             ),
           ),
+          if (context.currency.decimals == 0) ...[
+            const Text(
+              "Receipts in Japanese or Chinese can't be read yet. You can still type amounts in.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: kPaperMuted, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+          ],
           _GlassButton(
             icon: Icons.upload_outlined,
             label: 'Upload receipt',

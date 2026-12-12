@@ -7,13 +7,13 @@
 android
 
 ## Users
-People in the Philippines who want to keep track of their own money in pesos (₱). They log spending by hand or by photographing paper receipts (fast food, supermarkets, drugstores, convenience stores), often right after paying. They don't link bank accounts.
+People who want to keep track of their own money, first in the Philippines (₱) and, through Google Play, anywhere using one of six currencies (PHP, USD, EUR, GBP, JPY, TWD). They log spending by hand or by photographing paper receipts (fast food, supermarkets, drugstores, convenience stores), often right after paying. They don't link bank accounts.
 
 ## Product Purpose
 Help people know where their money went and stop overspending. Success is a person who logs spending as it happens, sets a monthly budget, and changes behaviour when the app warns them at 80% and 100%.
 
 ## Positioning
-A peso-first tracker built around Philippine receipts and habits: on-device receipt reading tuned for local receipt layouts (AMOUNT DUE, VATable Sales, month-first dates), local categories (Load & Internet, Transport), and no bank linking — the person stays in control of what's recorded.
+A Philippines-first tracker built around Philippine receipts and habits: on-device receipt reading tuned for local receipt layouts (AMOUNT DUE, VATable Sales, month-first dates), local categories (Load & Internet, Transport), and no bank linking — the person stays in control of what's recorded.
 
 ## Operating Context
 - Used one-handed on a phone, often at the counter or right after a purchase, sometimes outdoors.
@@ -21,7 +21,7 @@ A peso-first tracker built around Philippine receipts and habits: on-device rece
 - Monthly rhythm: set a budget, get alerts, review Insights at month end, export CSV for a spreadsheet.
 
 ## Capabilities and Constraints
-- Works fully offline; data is stored on the phone (SQLite). Amounts are stored as whole centavos; max ₱9,999,999.99.
+- Works fully offline; data is stored on the phone (SQLite). Amounts are stored as whole minor units of the person's one currency (centavos or cents; whole yen and Taiwan dollars); max 999,999,999 minor units. Changing currency relabels, never converts.
 - Screens: Home (balance note, change this month, Deposit / Scan / Withdraw, budget rule, recent transactions), Activity (search, month, type and category filters, day groups), Insights (month total, spend band by category, comparisons, category limits), Profile (display name, budget alerts, budgets, categories, CSV export, privacy), Add/Edit transaction, Budgets, Categories, Scan flow (start, reading, result card, added confirmation).
 - The screen structure and navigation (4 bottom tabs plus a + button) stay as built; the visual world is open for replacement.
 - Copy is in English.
@@ -39,6 +39,6 @@ A peso-first tracker built around Philippine receipts and habits: on-device rece
 
 ## Product Principles
 1. Logging a purchase must be faster than forgetting it.
-2. Money facts are exact: integer centavos, peso formatting, no rounding surprises.
+2. Money facts are exact: integer minor units, the chosen currency's formatting, no rounding surprises (cents round only when switching to or from a currency without them, and the app says so first).
 3. Warn before overspending, never shame after it.
 4. The person's data stays theirs: offline first, export anytime.

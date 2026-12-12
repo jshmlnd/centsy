@@ -135,4 +135,10 @@ void main() {
     expect(guessCategory('Petron Katipunan'), 'transport');
     expect(guessCategory('Unknown Store'), isNull);
   });
+
+  test('reads dollar and pound totals', () {
+    expect(parseReceipt(['CORNER STORE', 'TOTAL \$12.50']).totalCentavos, 1250);
+    expect(parseReceipt(['HIGH ST SHOP', 'TOTAL £8.99']).totalCentavos, 899);
+    expect(parseReceipt(['CAFE', 'TOTAL €4.20']).totalCentavos, 420);
+  });
 }

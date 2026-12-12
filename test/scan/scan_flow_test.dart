@@ -8,6 +8,8 @@ import 'package:expense_tracker/scan/receipt_store.dart';
 import 'package:expense_tracker/scan/scan_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:expense_tracker/domain/currency.dart';
+import 'package:expense_tracker/ui/widgets/currency_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +43,7 @@ Future<void> pumpScan(
   Object reader = const <String>[],
   Object? picked = 'photo.jpg',
   FakeNotifier? notify,
+  Currency currency = Currency.php,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
@@ -59,7 +62,9 @@ Future<void> pumpScan(
         photoPickerProvider.overrideWithValue(FakePicker(picked)),
         receiptStoreProvider.overrideWithValue(FakeStore()),
       ],
-      child: const MaterialApp(home: ScanScreen()),
+      child: MaterialApp(
+        home: CurrencyScope(currency: currency, child: const ScanScreen()),
+      ),
     ),
   );
   await settle(tester);
@@ -217,5 +222,30 @@ void main() {
       find.byKey(const Key('scan_save')),
     );
     expect(save.onPressed, isNotNull);
+  });
+
+  testWidgets('yen users see the script note', (tester) async {
+    final db = memoryDb();
+    await pumpScan(tester, db, currency: Currency.jpy);
+    expect(
+      find.text(
+        "Receipts in Japanese or Chinese can't be read yet. You can still type amounts in.",
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('peso users see no script note', (tester) async {
+    final db = memoryDb();
+    await pumpScan(tester, db);
+    expect(find.textContaining("can't be read yet"), findsNothing);
+  });
+
+  testWidgets('a scan in yen becomes whole yen', (tester) async {
+    final db = memoryDb();
+    await pumpScan(tester, db, currency: Currency.jpy);
+    await tester.tap(find.text('Try a sample'));
+    await finishReading(tester);
+    expect(find.text('¥261'), findsOneWidget);
   });
 }

@@ -1,6 +1,6 @@
 ---
 name: Expense Tracker (working title)
-description: A peso-first Android expense tracker printed like money; visual direction codenamed Salapi (banknote security print).
+description: A Philippines-first Android expense tracker printed like money; visual direction codenamed Salapi (banknote security print).
 colors:
   paper: "#F7F3EA"
   paper-deep: "#F1ECE0"
@@ -193,7 +193,7 @@ Paper and ink carry the shell; denomination colours carry meaning.
 
 ### Primary
 - **Banknote Navy Ink** (ink): primary role. All body and figure text, filled button ground, the note's frame, the spend band frame, snackbars, the focus border on inputs, and the full-bleed ground of the scan flow (the ink stage).
-- **Ink Soft** (ink-soft): secondary text, labels ("Balance", "Spent this month"), row subtitles, the peso prefix in the amount field.
+- **Ink Soft** (ink-soft): secondary text, labels ("Balance", "Spent this month"), row subtitles, the currency prefix in the amount field.
 
 ### Secondary
 - **Hundred Blue** (denomination-blue): secondary role. The FAB, text buttons ("View All"), selection handles, and the outer guilloche ring family.
@@ -241,7 +241,7 @@ Paper and ink carry the shell; denomination colours carry meaning.
 - **Label** (Roboto 15sp, 600 on buttons; 12sp on the NavigationBar, 600 when selected).
 
 ### Named Rules
-**The Engraved Figures Rule.** Every displayed peso amount uses `figures()`, so numerals are tabular and lining and columns align. Signed amounts use a true minus (U+2212) or plus followed by a thin space, never a hyphen against the peso sign.
+**The Engraved Figures Rule.** Every displayed amount uses `figures()`, so numerals are tabular and lining and columns align. Signed amounts use a true minus (U+2212) or plus followed by a thin space, never a hyphen against the currency sign. Amounts format per currency (₱1,234.56, $1,234.56, ¥1,235, NT$1,235) through `context.money()`.
 
 **The Two Voices Rule.** The display serif is for figures and headings only; never set body copy, buttons or labels in it.
 
@@ -290,7 +290,7 @@ Small, document-like corners on printed panels and gentle stadiums on controls. 
 - **Style:** Material 3 NavigationBar, four tabs (Home, Activity, Insights, Profile), paper-deep ground, elevation 0, indicator pill in indicator colour, labels 12sp ink, 600 when selected. App bars are paper, elevation 0 including when scrolled, title in the display serif 22sp.
 
 ### Balance Note (signature)
-The balance printed as a note: note-ground fill, 1.2dp ink border at 6dp radius, a guilloche rosette behind, an inner 0.6dp frame at 55% ink inset 6dp. Content from the top: a microprint line (wallet name and peso sign repeated, 5.5sp, 45% ink, unscaled, excluded from semantics), "Balance" label, the balance figure at 46sp, the change line with a north-east or south-east arrow in income-text or Note Red, then the wallet name bottom-left and the month serial bottom-right on an opaque note-ground backing so the rings never cut its serifs. The whole note reads as one semantic label.
+The balance printed as a note: note-ground fill, 1.2dp ink border at 6dp radius, a guilloche rosette behind, an inner 0.6dp frame at 55% ink inset 6dp. Content from the top: a microprint line (wallet name and currency sign repeated, 5.5sp, 45% ink, unscaled, excluded from semantics), "Balance" label, the balance figure at 46sp, the change line with a north-east or south-east arrow in income-text or Note Red, then the wallet name bottom-left and the month serial bottom-right on an opaque note-ground backing so the rings never cut its serifs. The whole note reads as one semantic label.
 
 ### Guilloche Rosette (signature)
 Two families of sine-modulated rings drawn at 0.7dp: Hundred Blue at 32% alpha around a centre at 80% across, Denomination Green at 24% around a second centre. Ring count follows the balance's digit count (8 plus 4 per digit, clamped 8 to 36), so a bigger balance prints denser linework. It draws itself in once when Home opens (1100ms, ease-out cubic) and appears complete when system animations are off.
