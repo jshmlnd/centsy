@@ -14,6 +14,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await db.close();
     });
+    await tester.runAsync(() async {
+      await db.setSetting('onboarded', 'yes');
+      await db.setSetting('tourDone', 'yes');
+    });
     await tester.pumpWidget(
       ProviderScope(
         overrides: [dbProvider.overrideWithValue(db)],

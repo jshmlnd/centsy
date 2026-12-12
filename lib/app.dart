@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/providers.dart';
 import 'theme.dart';
+import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/shell.dart';
 
 class ExpenseApp extends StatelessWidget {
@@ -12,7 +15,19 @@ class ExpenseApp extends StatelessWidget {
       title: 'Expense Tracker',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: const Shell(),
+      home: const AppGate(),
     );
+  }
+}
+
+/// Onboarding until it's finished, then the app.
+class AppGate extends ConsumerWidget {
+  const AppGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final onboarded = ref.watch(settingProvider('onboarded'));
+    if (!onboarded.hasValue) return const Scaffold(backgroundColor: kPaper);
+    return onboarded.value == 'yes' ? const Shell() : const OnboardingFlow();
   }
 }
