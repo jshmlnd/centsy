@@ -162,7 +162,7 @@ void main() {
     expect(await allTxns(tester, db), isEmpty);
   });
 
-  testWidgets('Deposit opens income entry, Withdraw and + open expense entry', (
+  testWidgets('Income opens income entry, Expense and + open expense entry', (
     tester,
   ) async {
     final db = memoryDb();
@@ -184,8 +184,8 @@ void main() {
     await settle(tester);
 
     for (final (button, title) in [
-      (find.text('Deposit'), 'New income'),
-      (find.text('Withdraw'), 'New expense'),
+      (find.text('Income'), 'New income'),
+      (find.text('Expense'), 'New expense'),
       (find.byTooltip('Add transaction'), 'New expense'),
     ]) {
       await tester.tap(button);
