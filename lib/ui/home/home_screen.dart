@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
-import '../../domain/insights.dart';
 import '../../domain/money.dart';
 import '../../theme.dart';
 import '../widgets/budget_bar.dart';
@@ -27,24 +26,21 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(balanceProvider).value ?? 0;
-    final start = ref.watch(monthStartBalanceProvider).value ?? 0;
     final recent = ref.watch(recentTxnsProvider).value ?? const [];
     final cats = ref.watch(categoryMapProvider).value ?? const {};
     final (spent, budget) =
         ref.watch(thisMonthBudgetProvider).value ?? (0, null);
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
+    // Set in onboarding (Cash, a digital bank or wallet, or a bank card).
+    final wallet = ref.watch(settingProvider('walletName')).value ?? 'Cash';
 
-    final pct = balanceChangePct(
-      balanceNow: balance,
-      balanceAtMonthStart: start,
-    );
-    final net = balance - start;
-    final up = net >= 0;
-    // No % in a wallet's first month: the start balance is ₱0, so show pesos.
-    final change = pct != null
-        ? '${pct.abs().toStringAsFixed(2)}% this month'
-        : '${formatPeso(net.abs())} this month';
+    // The note shows what's left to spend this month; without a budget, what's spent.
+    final left = budget == null ? null : budget - spent;
+    final caption = switch (left) {
+      null => 'spent this month · no budget set',
+      < 0 => 'over your ${formatPeso(budget!)} budget',
+      _ => 'left of your ${formatPeso(budget!)} budget',
+    };
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -55,9 +51,10 @@ class HomeScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: _BalanceNote(
-                balance: balance,
-                change: change,
-                up: up,
+                amount: left ?? spent,
+                over: left != null && left < 0,
+                caption: caption,
+                wallet: wallet,
                 name: name,
                 month: DateFormat('MMM yyyy')
                     .format(ref.watch(currentMonthProvider))
@@ -136,15 +133,17 @@ class HomeScreen extends ConsumerWidget {
 /// The balance printed as a note: ink frame, guilloche rosette, engraved figure.
 class _BalanceNote extends StatelessWidget {
   const _BalanceNote({
-    required this.balance,
-    required this.change,
-    required this.up,
+    required this.amount,
+    required this.over,
+    required this.caption,
+    required this.wallet,
     required this.name,
     required this.month,
   });
-  final int balance;
-  final String change;
-  final bool up;
+  final int amount;
+  final bool over;
+  final String caption;
+  final String wallet;
   final String name;
   final String month;
 
@@ -152,7 +151,7 @@ class _BalanceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Balance ${formatPeso(balance)}, ${up ? 'up' : 'down'} $change',
+      label: '$wallet: ${formatPeso(amount)} $caption',
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -163,7 +162,7 @@ class _BalanceNote extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            Positioned.fill(child: Guilloche(rings: guillocheRings(balance))),
+            Positioned.fill(child: Guilloche(rings: guillocheRings(amount))),
             Positioned.fill(
               child: Container(
                 margin: const EdgeInsets.all(6),
@@ -181,11 +180,13 @@ class _BalanceNote extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Microprint(name),
+                  _Microprint(wallet),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Balance',
-                    style: TextStyle(
+                  Text(
+                    wallet,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       color: kInkSoft,
                       fontSize: 13,
                       letterSpacing: 0.4,
@@ -196,31 +197,18 @@ class _BalanceNote extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: RollingFigure(
-                      formatPeso(balance),
-                      style: figures(46, color: kInk),
+                      formatPeso(amount),
+                      style: figures(46, color: over ? kRed : kInk),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        up ? Icons.north_east : Icons.south_east,
-                        key: Key(up ? 'change_up' : 'change_down'),
-                        size: 16,
-                        color: up ? kIncomeText : kRed,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          change,
-                          style: TextStyle(
-                            color: up ? kIncomeText : kRed,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    caption,
+                    style: TextStyle(
+                      color: over ? kRed : kInkSoft,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(

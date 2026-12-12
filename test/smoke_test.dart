@@ -22,6 +22,6 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('Balance'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
   });
 }
