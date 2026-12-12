@@ -39,18 +39,13 @@ class BudgetBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          // Label and amount share a line, and wrap under large text.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 12,
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: soft, fontSize: 13),
-                ),
-              ),
+              Text(label, style: TextStyle(color: soft, fontSize: 13)),
               Text(
                 '${formatPeso(spent)} of ${formatPeso(budget!)}',
                 style: TextStyle(

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/money.dart';
 import '../../theme.dart';
+import '../tour/tour_targets.dart';
 import '../widgets/budget_bar.dart';
 import '../widgets/guilloche.dart';
 import '../widgets/motion.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends ConsumerWidget {
     final cats = ref.watch(categoryMapProvider).value ?? const {};
     final (spent, budget) =
         ref.watch(thisMonthBudgetProvider).value ?? (0, null);
+    final tour = ref.watch(tourTargetsProvider);
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
     // Set in onboarding (Cash, a digital bank or wallet, or a bank card).
     final wallet = ref.watch(settingProvider('walletName')).value ?? 'Cash';
@@ -50,24 +52,31 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _BalanceNote(
-                amount: left ?? spent,
-                over: left != null && left < 0,
-                caption: caption,
-                wallet: wallet,
-                name: name,
-                month: DateFormat('MMM yyyy')
-                    .format(ref.watch(currentMonthProvider))
-                    .toUpperCase(),
+              child: KeyedSubtree(
+                key: tour.card,
+                child: _BalanceNote(
+                  amount: left ?? spent,
+                  over: left != null && left < 0,
+                  caption: caption,
+                  wallet: wallet,
+                  name: name,
+                  month: DateFormat('MMM yyyy')
+                      .format(ref.watch(currentMonthProvider))
+                      .toUpperCase(),
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: BudgetBar(spent: spent, budget: budget),
+              child: KeyedSubtree(
+                key: tour.budget,
+                child: BudgetBar(spent: spent, budget: budget),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
+                key: tour.money,
                 children: [
                   Expanded(
                     child: _ActionButton(
@@ -78,6 +87,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   _ActionButton(
+                    key: tour.scan,
                     icon: Icons.document_scanner_outlined,
                     label: null,
                     onTap: onScan,
@@ -98,8 +108,14 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 8, 4),
               child: Row(
                 children: [
-                  Text('Recent', style: Theme.of(context).textTheme.titleLarge),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Recent',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
                   TextButton(
                     onPressed: onViewAll,
                     child: const Text('View All'),
@@ -280,6 +296,7 @@ class _Microprint extends StatelessWidget {
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
+    super.key,
     required this.icon,
     required this.label,
     this.onTap,
