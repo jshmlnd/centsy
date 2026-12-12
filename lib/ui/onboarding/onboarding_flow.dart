@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../theme.dart';
 import '../widgets/motion.dart';
+import 'alerts_step.dart';
 import 'currency_step.dart';
 import 'name_step.dart';
-import 'step_scaffold.dart';
+import 'wallet_picker.dart';
 import 'welcome_step.dart';
 
 enum OnboardingStep { welcome, name, currency, wallet, alerts }
@@ -97,15 +98,12 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       OnboardingStep.welcome => WelcomeStep(onNext: next),
       OnboardingStep.name => NameStep(onNext: next, onBack: back),
       OnboardingStep.currency => CurrencyStep(onNext: next, onBack: back),
-      // Replaced by the wallet and alerts steps in the next task.
-      _ => StepScaffold(
-        index: s.index,
-        title: s.name,
-        body: const SizedBox(),
-        primaryLabel: 'Continue',
-        onPrimary: () => next(),
+      OnboardingStep.wallet => WalletPicker(
+        index: 3,
+        onDone: next,
         onBack: back,
       ),
+      OnboardingStep.alerts => AlertsStep(onDone: next, onBack: back),
     };
   }
 
