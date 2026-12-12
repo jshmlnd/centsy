@@ -83,7 +83,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final cats = ref.watch(categoryMapProvider).value ?? const {};
     final month = _month;
     return Scaffold(
-      appBar: AppBar(title: const Text('Activity')),
+      appBar: AppBar(title: const Text('History')),
       body: Column(
         children: [
           Padding(
