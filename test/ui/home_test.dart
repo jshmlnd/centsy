@@ -144,16 +144,38 @@ void main() {
     expect(find.text('over your ₱10,000.00 budget'), findsOneWidget);
   });
 
-  testWidgets('without a budget the note shows spent this month', (
+  testWidgets('without a budget, logged income is the money to spend', (
     tester,
   ) async {
     final db = memoryDb();
     await tester.runAsync(() async {
       await db.saveTxn(
-        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000000),
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 200000),
       );
-      await db.saveTxn(makeTxn(amount: 1903));
+      await db.saveTxn(makeTxn(amount: 5100));
     });
+    await pumpWithDb(tester, db, const HomeScreen());
+    await tester.pumpAndSettle(); // the figure rolls to its new value
+    expect(find.text('₱1,949.00'), findsOneWidget);
+    expect(find.text('+97.45% this month'), findsOneWidget);
+  });
+
+  testWidgets('without a budget, spending past income says so', (tester) async {
+    final db = memoryDb();
+    await tester.runAsync(() async {
+      await db.saveTxn(
+        makeTxn(type: TxnType.income, categoryId: 'salary', amount: 1000),
+      );
+      await db.saveTxn(makeTxn(amount: 5100));
+    });
+    await pumpWithDb(tester, db, const HomeScreen());
+    expect(find.text('over your ₱10.00 income'), findsOneWidget);
+    expect(find.textContaining('% this month'), findsNothing);
+  });
+
+  testWidgets('with only spending, shows what was spent', (tester) async {
+    final db = memoryDb();
+    await tester.runAsync(() => db.saveTxn(makeTxn(amount: 1903)));
     await pumpWithDb(tester, db, const HomeScreen());
     expect(find.text('₱19.03'), findsOneWidget);
     expect(find.text('spent this month · no budget set'), findsOneWidget);

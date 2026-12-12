@@ -31,8 +31,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recent = ref.watch(recentTxnsProvider).value ?? const [];
     final cats = ref.watch(categoryMapProvider).value ?? const {};
-    final (spent, budget) =
-        ref.watch(thisMonthBudgetProvider).value ?? (0, null);
+    final thisMonth = ref.watch(thisMonthBudgetProvider);
+    final (spent, budget) = thisMonth.value ?? (0, null);
     final income = ref.watch(thisMonthIncomeProvider).value ?? 0;
     final tour = ref.watch(tourTargetsProvider);
     final name = ref.watch(settingProvider('displayName')).value ?? 'My Wallet';
@@ -43,19 +43,23 @@ class HomeScreen extends ConsumerWidget {
     );
     final brand = brandById(ref.watch(settingProvider('walletBrand')).value);
 
-    // The note shows what's left to spend this month; without a budget, what's spent.
-    final left = budget == null ? null : budget - spent;
-    // This month's income minus spending, as a share of the budget you set
-    // (the provider's budget already has income added to it).
-    final base = budget == null ? 0 : budget - income;
+    // The note shows what's left of this month's money: the budget (which
+    // already includes income), or just the income when no budget is set.
+    // Not until the budget has loaded, or the income figure flashes first.
+    final funds = budget ?? (thisMonth.hasValue && income > 0 ? income : null);
+    final left = funds == null ? null : funds - spent;
+    // Income minus spending, as a share of the budget you set, or of the
+    // income when you set none.
+    final base = budget == null ? income : budget - income;
     final change =
         left != null && left >= 0 && base > 0 && (income > 0 || spent > 0)
         ? (income - spent) / base
         : null;
+    final source = budget == null ? 'income' : 'budget';
     final caption = switch (left) {
       null => 'spent this month · no budget set',
-      < 0 => 'over your ${context.money(budget!)} budget',
-      _ => 'left of your ${context.money(budget!)} budget',
+      < 0 => 'over your ${context.money(funds!)} $source',
+      _ => 'left of your ${context.money(funds!)} $source',
     };
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
