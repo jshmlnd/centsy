@@ -50,7 +50,7 @@ class AddedConfirmation extends ConsumerWidget {
               Card(
                 child: TxnTile(txn: txn, category: cats[txn.categoryId]),
               ),
-              BudgetBar(spent: spent, budget: budget),
+              BudgetBar(spent: spent, budget: budget, onDark: true),
               const SizedBox(height: 16),
               const Text(
                 'Tap anywhere to finish',

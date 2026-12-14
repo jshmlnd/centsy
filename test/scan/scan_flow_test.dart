@@ -190,6 +190,26 @@ void main() {
     },
   );
 
+  testWidgets('the budget bar on the Added screen is readable on ink', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    await db.setBudget(month: 'default', amountCentavos: 2500000);
+    await pumpScan(tester, db);
+    await tester.tap(find.text('Try a sample'));
+    await finishReading(tester);
+    await tester.tap(find.byKey(const Key('scan_save')));
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final text in ['Spent this month', '₱25,000.00']) {
+      final color = tester
+          .widget<Text>(find.textContaining(text))
+          .style!
+          .color!;
+      expect(color.computeLuminance(), greaterThan(0.3), reason: text);
+    }
+  });
+
   testWidgets('a scanned photo is kept with the transaction', (tester) async {
     final db = memoryDb();
     await pumpScan(
