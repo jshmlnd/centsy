@@ -41,7 +41,8 @@ int? parseMoney(String input, Currency c) {
   final m = _withCents.firstMatch(s);
   if (m == null || (m.group(1)!.isEmpty && m.group(2) == null)) return null;
   final whole = int.tryParse(m.group(1)!.isEmpty ? '0' : m.group(1)!);
-  if (whole == null) return null;
+  // Checked before * 100, which would wrap a huge number back into range.
+  if (whole == null || whole > kMaxMinor) return null;
   final cents = int.parse((m.group(2) ?? '0').padRight(2, '0'));
   final total = whole * 100 + cents;
   return total <= 0 || total > kMaxMinor ? null : total;

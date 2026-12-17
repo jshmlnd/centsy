@@ -130,6 +130,20 @@ void main() {
     );
   });
 
+  test('an absurdly long number is skipped, not a crash', () {
+    const huge = 'REF 99999999999999999999.00';
+    final r = parseReceipt([
+      'CORNER STORE',
+      huge,
+      'RICE 999999999999.00',
+      'EGGS 10.00',
+      'TOTAL 99999999999999999999.00',
+      '50.00',
+    ]);
+    expect(r.items.map((i) => i.amountCentavos), [1000]);
+    expect(r.totalCentavos, isNull);
+  });
+
   test('guessCategory', () {
     expect(guessCategory('JOLLIBEE - SM NORTH'), 'food');
     expect(guessCategory('Petron Katipunan'), 'transport');

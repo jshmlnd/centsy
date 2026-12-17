@@ -20,17 +20,21 @@ String buildCsv(
       [
         date.format(t.occurredAt),
         t.type.name,
-        categories[t.categoryId]?.name ?? t.categoryId,
-        t.title,
+        _text(categories[t.categoryId]?.name ?? t.categoryId),
+        _text(t.title),
         currency.decimals == 0 ? '$signed' : (signed / 100).toStringAsFixed(2),
         currency.code,
-        t.note ?? '',
+        _text(t.note ?? ''),
       ].map(_field).join(','),
     );
     out.write('\r\n');
   }
   return out.toString();
 }
+
+/// Spreadsheets run a cell starting with these as a formula. Only for text
+/// columns: an expense amount starts with '-' and must stay a number.
+String _text(String v) => v.startsWith(RegExp('[=+\\-@\t\r\n]')) ? "'$v" : v;
 
 String _field(String v) =>
     v.contains(RegExp('[,"\r\n]')) ? '"${v.replaceAll('"', '""')}"' : v;

@@ -35,6 +35,9 @@ void main() {
         expect(parseMoney(bad, Currency.php), isNull, reason: bad);
       }
     });
+    test('rejects a number that would overflow into range', () {
+      expect(parseMoney('184467440737095517', Currency.php), isNull);
+    });
     test('accepts the maximum', () {
       expect(parseMoney('9,999,999.99', Currency.php), kMaxMinor);
     });

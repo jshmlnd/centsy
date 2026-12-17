@@ -34,8 +34,14 @@ final _amountAtEnd = RegExp(
   r'(?:₱|PHP|P)?\s*(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})\s*$',
 );
 
-int _toCentavos(RegExpMatch m) =>
-    int.parse(m.group(1)!.replaceAll(',', '')) * 100 + int.parse(m.group(2)!);
+/// Anything out of the app's range comes back as `kMaxMinor + 1`: a digit run
+/// of any length must not throw or overflow.
+int _toCentavos(RegExpMatch m) {
+  final whole = int.tryParse(m.group(1)!.replaceAll(',', ''));
+  return whole == null || whole > kMaxMinor
+      ? kMaxMinor + 1
+      : whole * 100 + int.parse(m.group(2)!);
+}
 
 int? _lastAmount(String line) {
   final all = _amount.allMatches(line).toList();
@@ -155,7 +161,8 @@ List<ReceiptItem> _findItems(List<String> lines, int end) {
         .replaceFirst(RegExp(r'^\d+\s+'), '')
         .trim();
     if (!name.contains(RegExp('[A-Za-z]'))) continue;
-    items.add(ReceiptItem(name, _toCentavos(m)));
+    final amount = _toCentavos(m);
+    if (amount <= kMaxMinor) items.add(ReceiptItem(name, amount));
   }
   return items;
 }

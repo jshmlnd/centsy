@@ -76,6 +76,20 @@ void main() {
     expect(csv, isNot(contains('Gone')));
   });
 
+  test('text a spreadsheet would run as a formula is defused', () {
+    for (final start in ['=', '+', '-', '@', '\t', '\r', '\n']) {
+      final csv = buildCsv(
+        [makeTxn(amount: 100, title: '${start}1', note: '${start}2', at: at)],
+        {'food': cats['food']!.copyWith(name: '${start}3')},
+        Currency.php,
+      );
+      for (final n in [1, 2, 3]) {
+        expect(csv, contains("'$start$n"), reason: 'start: ${start.codeUnits}');
+      }
+      expect(csv, contains(',-1.00,'), reason: 'amounts stay numbers');
+    }
+  });
+
   test('CSV carries the currency and its decimals', () {
     final csv = buildCsv(
       [makeTxn(amount: 1235, title: 'Ramen', at: at)],
